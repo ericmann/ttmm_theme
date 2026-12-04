@@ -2896,16 +2896,41 @@ test.describe( 'archive', () => {
 		expect( await computed( el, 'padding-top' ) ).toBe( px( 4 ) );
 	} );
 
-	test( 'ar-row-date-no-year: a row in the second year group has no year (R1-04)', async ( {
+	test( 'ar-row-date-no-year: a row in an earlier year group has no year (R1-04)', async ( {
 		page,
 	} ) => {
-		await gotoScreen( page, SCREENS.securityArchive, 1280 );
-		const rows = page.locator(
-			'.ttm-archive-year:nth-of-type(2) .ttm-archive-row__date'
-		);
-		expect( await rows.count() ).toBeGreaterThan( 0 );
-		const txt = await text( rows.first() );
-		expect( txt ).toMatch( /^[A-Z][a-z]{2,4} \d{1,2}$/ );
+		// The seed dates posts back from today, so which page first shows a group for an
+		// earlier year depends on the calendar: late in the year page one is all this year.
+		const thisYear = String( new Date().getFullYear() );
+		let dates = [];
+		for ( const path of [
+			SCREENS.securityArchive,
+			SCREENS.securityArchive + 'page/2/',
+		] ) {
+			await gotoScreen( page, path, 1280 );
+			dates = await page.evaluate( ( year ) => {
+				const groups = [
+					...document.querySelectorAll( '.ttm-archive-year' ),
+				].filter(
+					( group ) =>
+						group
+							.querySelector( '.ttm-archive-year__label' )
+							.textContent.trim() !== year
+				);
+				return groups.flatMap( ( group ) =>
+					[
+						...group.querySelectorAll( '.ttm-archive-row__date' ),
+					].map( ( el ) => el.textContent.trim() )
+				);
+			}, thisYear );
+			if ( dates.length > 0 ) {
+				break;
+			}
+		}
+		expect( dates.length ).toBeGreaterThan( 0 );
+		for ( const txt of dates ) {
+			expect( txt ).toMatch( /^[A-Z][a-z]{2,4} \d{1,2}$/ );
+		}
 	} );
 
 	test( 'ar-row-title: .ttm-archive-row__title (first) @1280', async ( {
