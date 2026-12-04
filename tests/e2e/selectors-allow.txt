@@ -70,3 +70,5 @@ body:has(.ttm-journal-hero) # state: journal hero; seeded journal entries have n
 .ttm-feature:has(.ttm-journal-hero) .ttm-journal-sheet # state: an article on the photo-hero template (single-feature.html); no seeded post picks it, HierarchyTest covers the routing
 .ttm-comments .comment-form .comment-subscription-form # state: Jetpack subscriptions adds the two Notify me rows; wp-env has no Jetpack
 .ttm-comments .comment-form .comment-subscription-form label # state: Jetpack subscriptions adds the two Notify me rows; wp-env has no Jetpack
+.ttm-search-form__input::placeholder # pseudo-element, nothing to query (01 §4.40)
+.ttm-search-browse__hint a # only when a filter empties a search (01 §4.43); the seeded no-result screen has no filter

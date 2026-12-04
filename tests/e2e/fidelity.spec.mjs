@@ -3112,29 +3112,126 @@ test.describe( 'tag archive', () => {
 } );
 
 test.describe( 'search', () => {
-	test( 'search-h1: .ttm-archive-head h1 @1280', async ( { page } ) => {
-		await gotoScreen( page, SCREENS.search, 1280 );
-		const h1 = page.locator( '.ttm-archive-head h1' );
-		expect( await text( h1 ) ).toBe( 'Search' );
-		const summary = page.locator( '.ttm-archive-head__summary' );
-		expect( await text( summary ) ).toBe( 'Results for “ledger”' );
-	} );
-
-	test( 'search-form: .ttm-archive-head .wp-block-search__input, __button @1280', async ( {
+	test( 'search-h1: the field label is the h1, kicker-set @1280', async ( {
 		page,
 	} ) => {
 		await gotoScreen( page, SCREENS.search, 1280 );
-		const input = page.locator(
-			'.ttm-archive-head .wp-block-search__input'
+		const h1 = page.locator( 'h1' );
+		expect( await h1.count() ).toBe( 1 );
+		expect( ( await h1.textContent() ).trim() ).toBe( 'Search' );
+		expect( await computed( h1, 'font-size' ) ).toBe( px( 12 ) );
+		expect( await computed( h1, 'color' ) ).toBe( color( 'accent-700' ) );
+		expect( await computed( h1, 'text-transform' ) ).toBe( 'uppercase' );
+	} );
+
+	test( 'search-form: the query at display size on a 2px ink rule @1280', async ( {
+		page,
+	} ) => {
+		await gotoScreen( page, SCREENS.search, 1280 );
+		const input = page.locator( '.ttm-search-form__input' );
+		expect( await input.inputValue() ).toBe( 'ledger' );
+		expect( await computed( input, 'font-size' ) ).toBe( px( 64 ) );
+		expect( await computed( input, 'font-weight' ) ).toBe( '800' );
+		const field = page.locator( '.ttm-search-form__field' );
+		expect( await computed( field, 'border-bottom-width' ) ).toBe(
+			px( 2 )
 		);
-		expect( await input.getAttribute( 'class' ) ).toMatch( /\binput\b/ );
-		expect( await computed( input, 'width' ) ).toBe( px( 320 ) );
-		const button = page.locator(
-			'.ttm-archive-head .wp-block-search__button'
+		expect( await computed( field, 'border-bottom-color' ) ).toBe(
+			color( 'text' )
 		);
+		const button = page.locator( '.ttm-search-form__submit' );
 		expect( await button.getAttribute( 'class' ) ).toMatch(
 			/btn-secondary/
 		);
+	} );
+
+	test( 'search-form-phone: the query at 40px @390', async ( { page } ) => {
+		await gotoScreen( page, SCREENS.search, 390 );
+		const input = page.locator( '.ttm-search-form__input' );
+		expect( await computed( input, 'font-size' ) ).toBe( px( 40 ) );
+	} );
+
+	test( 'search-stats: count and order beside the field @1280', async ( {
+		page,
+	} ) => {
+		await gotoScreen( page, SCREENS.search, 1280 );
+		const lines = page.locator( '.ttm-search-stats p' );
+		expect( await text( lines.nth( 0 ) ) ).toMatch(
+			/^\d+ results? · \d{4}(–\d{4})?$/
+		);
+		expect( await text( lines.nth( 1 ) ) ).toBe( 'Ranked by relevance' );
+	} );
+
+	test( 'search-filter: All chip is accent, sections follow, Relevance is current @1280', async ( {
+		page,
+	} ) => {
+		await gotoScreen( page, SCREENS.search, 1280 );
+		const chips = page.locator( '.ttm-search-filter .tag' );
+		expect( await chips.count() ).toBeGreaterThan( 1 );
+		expect( await text( chips.first() ) ).toMatch( /^All \d+$/ );
+		expect( await chips.first().getAttribute( 'class' ) ).toMatch(
+			/tag-accent/
+		);
+		const current = page.locator( '.ttm-search-filter__sort.is-current' );
+		expect( await current.count() ).toBe( 1 );
+		expect( await text( current ) ).toBe( 'Relevance' );
+	} );
+
+	test( 'search-filtered: section, year and sort are marked and the range is shown @1280', async ( {
+		page,
+	} ) => {
+		await gotoScreen( page, SCREENS.searchFiltered, 1280 );
+		expect(
+			await text( page.locator( '.ttm-search-filter .tag-accent' ) )
+		).toMatch( /^Security \d+$/ );
+		expect(
+			await text( page.locator( '.ttm-search-filter__sort.is-current' ) )
+		).toBe( 'Newest' );
+		const year = page.locator( '.ttm-search-facets__item.is-current' );
+		expect( await year.count() ).toBe( 1 );
+		expect( await computed( year, 'color' ) ).toBe( color( 'accent-700' ) );
+		expect(
+			await text( page.locator( '.ttm-search-stats p' ).nth( 1 ) )
+		).toBe( 'Newest first' );
+		expect( await text( page.locator( '.ttm-search-range' ) ) ).toMatch(
+			/^1–\d+ of \d+$/
+		);
+	} );
+
+	test( 'search-mark: the query is marked in the first headline @1280', async ( {
+		page,
+	} ) => {
+		await gotoScreen( page, SCREENS.searchFiltered, 1280 );
+		const mark = page.locator( '.ttm-archive-row__title mark' ).first();
+		expect( ( await text( mark ) ).toLowerCase() ).toBe( 'wordpress' );
+		expect( await computed( mark, 'color' ) ).toBe( color( 'text' ) );
+		expect( await computed( mark, 'background-color' ) ).not.toBe(
+			'rgba(0, 0, 0, 0)'
+		);
+	} );
+
+	test( 'search-facets-phone: the years sit above the results as chips @390', async ( {
+		page,
+	} ) => {
+		await gotoScreen( page, SCREENS.searchFiltered, 390 );
+		const years = await page
+			.locator( '.ttm-search-facets.is-year' )
+			.boundingBox();
+		const first = await page
+			.locator( '.ttm-archive-row' )
+			.first()
+			.boundingBox();
+		expect( years.y + years.height ).toBeLessThanOrEqual( first.y );
+		expect(
+			await computed(
+				page
+					.locator(
+						'.ttm-search-facets.is-year .ttm-search-facets__item'
+					)
+					.first(),
+				'background-color'
+			)
+		).not.toBe( 'rgba(0, 0, 0, 0)' );
 	} );
 
 	test( 'search-row-kicker: .ttm-archive-row .is-style-kicker (first) @1280', async ( {
@@ -3158,6 +3255,63 @@ test.describe( 'search', () => {
 		);
 		const rowText = await text( el );
 		expect( rowText.startsWith( title ) ).toBe( true );
+	} );
+
+	test( 'search-none: F31, the message, seven sections and Latest; no rows, filter or pagination @1280', async ( {
+		page,
+	} ) => {
+		await gotoScreen( page, SCREENS.searchNone, 1280 );
+		const title = page.locator( '.ttm-search-browse__title' );
+		expect( await text( title ) ).toBe( 'Nothing matched “zzqxj”.' );
+		expect( await computed( title, 'font-size' ) ).toBe( px( 30 ) );
+		expect( await page.locator( '.ttm-search-browse__item' ).count() ).toBe(
+			7
+		);
+		expect(
+			await page.locator( '.ttm-search-aside .ttm-numbered__row' ).count()
+		).toBe( 4 );
+		for ( const gone of [
+			'.ttm-archive-row',
+			'.ttm-search-filter',
+			'.ttm-search-facets',
+			'.wp-block-query-pagination',
+		] ) {
+			expect( await page.locator( gone ).count() ).toBe( 0 );
+		}
+	} );
+
+	test( 'search-start: F31, an empty query lists the sections and says nothing matched nowhere @1280', async ( {
+		page,
+	} ) => {
+		await gotoScreen( page, SCREENS.searchStart, 1280 );
+		expect(
+			await page
+				.locator( '.ttm-search-form__input' )
+				.getAttribute( 'placeholder' )
+		).toMatch( /^Search \d+ posts$/ );
+		expect( await page.locator( '.ttm-search-browse__none' ).count() ).toBe(
+			0
+		);
+		expect( await page.locator( '.ttm-search-browse__item' ).count() ).toBe(
+			7
+		);
+		expect( await page.locator( '.ttm-archive-row' ).count() ).toBe( 0 );
+	} );
+
+	test( 'search-masthead: "Search" leads the masthead links and stays on the phone @1280/@390', async ( {
+		page,
+	} ) => {
+		await gotoScreen( page, SCREENS.article, 1280 );
+		const link = page.locator( '.ttm-masthead-inner__aside a' ).first();
+		expect( await text( link ) ).toBe( 'Search' );
+		expect( new URL( await link.evaluate( ( a ) => a.href ) ).search ).toBe(
+			'?s='
+		);
+		await gotoScreen( page, SCREENS.article, 390 );
+		expect(
+			await visibleCount( page.locator( '.ttm-masthead-inner__aside a' ) )
+		).toBe( 1 );
+		expect( await link.isVisible() ).toBe( true );
 	} );
 } );
 

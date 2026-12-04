@@ -124,12 +124,13 @@ class ChromePartsTest extends TTM_IntegrationTestCase {
 
 		$meta_html = substr( $html, $start, $end - $start );
 
-		$this->assertSame( 3, substr_count( $meta_html, '<a ' ), 'Expected exactly three <a> links in the meta row' );
+		$this->assertSame( 4, substr_count( $meta_html, '<a ' ), 'Expected exactly four <a> links in the meta row' );
+		$this->assertStringContainsString( '<a class="ttm-masthead__search" href="' . esc_url( home_url( '/?s=' ) ) . '">Search</a>', $meta_html );
 		$this->assertStringNotContainsString( 'wp-block-navigation', $meta_html );
 	}
 
 	/**
-	 * Both mastheads carry Newsletter, RSS and About. RSS follows the page: a category archive
+	 * Both mastheads carry Search, Newsletter, RSS and About. RSS follows the page: a category archive
 	 * offers its own feed, every other page the site's. Patterns render per request, after the
 	 * main query, so the pattern file is executed directly here (see the rename test above).
 	 */
@@ -151,7 +152,8 @@ class ChromePartsTest extends TTM_IntegrationTestCase {
 
 		$this->go_to( (string) get_category_link( $security ) );
 		$html = $aside();
-		$this->assertSame( 3, substr_count( $html, '<a ' ) );
+		$this->assertSame( 4, substr_count( $html, '<a ' ) );
+		$this->assertStringContainsString( '<a class="ttm-masthead__search" href="' . esc_url( home_url( '/?s=' ) ) . '">Search</a>', $html );
 		$this->assertStringContainsString( 'href="' . esc_url( home_url( '/newsletter/' ) ) . '"', $html );
 		$this->assertStringContainsString( 'href="' . esc_url( get_category_feed_link( $security ) ) . '"', $html );
 		$this->assertStringContainsString( 'href="' . esc_url( home_url( '/about/' ) ) . '"', $html );

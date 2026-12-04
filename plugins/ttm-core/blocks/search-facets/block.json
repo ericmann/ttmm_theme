@@ -1,0 +1,32 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "ttm/search-facets",
+	"title": "Search Facets",
+	"category": "ttm",
+	"description": "Year or series list beside search results.",
+	"textdomain": "ttm-core",
+	"attributes": {
+		"facet": {
+			"type": "string",
+			"enum": [
+				"year",
+				"series"
+			],
+			"default": "year"
+		},
+		"previewState": {
+			"type": "string",
+			"default": "normal"
+		}
+	},
+	"supports": {
+		"html": false,
+		"align": false,
+		"color": false,
+		"typography": false,
+		"spacing": false
+	},
+	"render": "file:./render.php",
+	"editorScript": "file:./index.js"
+}

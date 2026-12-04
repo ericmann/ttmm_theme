@@ -588,4 +588,95 @@ class Values {
 		/* translators: %s: the search query. */
 		return sprintf( __( 'Results for “%s”', 'ttm-core' ), $query );
 	}
+
+	/**
+	 * "14 results · 2025–2026" (one year collapses; no years, no range); '' when nothing was
+	 * found.
+	 *
+	 * @param int      $found     Matching post count.
+	 * @param int|null $from_year Earliest year among the results.
+	 * @param int|null $to_year   Latest year among the results.
+	 * @return string
+	 */
+	public static function search_count( int $found, ?int $from_year, ?int $to_year ): string {
+		if ( $found <= 0 ) {
+			return '';
+		}
+
+		/* translators: %s: number of search results. */
+		$label = sprintf( _n( '%s result', '%s results', $found, 'ttm-core' ), number_format_i18n( $found ) );
+
+		if ( null === $from_year || null === $to_year ) {
+			return $label;
+		}
+
+		$lo = min( $from_year, $to_year );
+		$hi = max( $from_year, $to_year );
+
+		return $label . ' · ' . ( $lo === $hi ? (string) $lo : $lo . '–' . $hi );
+	}
+
+	/**
+	 * How the results are ordered: "Newest first" or "Ranked by relevance".
+	 *
+	 * @param bool $newest Whether the newest-first sort is on.
+	 * @return string
+	 */
+	public static function search_order( bool $newest ): string {
+		return $newest ? __( 'Newest first', 'ttm-core' ) : __( 'Ranked by relevance', 'ttm-core' );
+	}
+
+	/**
+	 * "1–10 of 14": the results on this page; '' when there are none.
+	 *
+	 * @param int $page     Page number, from 1.
+	 * @param int $per_page Results per page.
+	 * @param int $on_page  Results on this page.
+	 * @param int $found    Matching post count.
+	 * @return string
+	 */
+	public static function search_range( int $page, int $per_page, int $on_page, int $found ): string {
+		if ( $on_page <= 0 || $found <= 0 ) {
+			return '';
+		}
+
+		$first = ( max( 1, $page ) - 1 ) * $per_page + 1;
+
+		/* translators: 1: first result on the page, 2: last result on the page, 3: all results. */
+		return sprintf( __( '%1$s–%2$s of %3$s', 'ttm-core' ), number_format_i18n( $first ), number_format_i18n( $first + $on_page - 1 ), number_format_i18n( $found ) );
+	}
+
+	/**
+	 * Search pagination: "← Previous" / "Next →" (results are ranked, so "Newer"/"Older" would
+	 * be wrong).
+	 *
+	 * @param string $dir `older` (next page) or `newer` (previous page).
+	 * @return string
+	 */
+	public static function search_page_label( string $dir ): string {
+		return 'newer' === $dir ? __( '← Previous', 'ttm-core' ) : __( 'Next →', 'ttm-core' );
+	}
+
+	/**
+	 * A search result's line under the headline, as HTML with the query's words marked: the
+	 * excerpt when the headline or the excerpt already shows why the post matched, else the
+	 * passage of the text around the first match, else the excerpt unmarked.
+	 *
+	 * @param string   $title   Post title, plain text.
+	 * @param string   $excerpt Post excerpt, plain text.
+	 * @param string   $content Post text, plain text.
+	 * @param string[] $terms   From Text::search_terms().
+	 * @param int      $chars   Passage length in characters.
+	 * @return string
+	 */
+	public static function search_dek( string $title, string $excerpt, string $content, array $terms, int $chars ): string {
+		if ( ! Text::has_term( $title, $terms ) && ! Text::has_term( $excerpt, $terms ) ) {
+			$passage = Text::snippet( $content, $terms, $chars );
+			if ( '' !== $passage ) {
+				return Text::mark( $passage, $terms );
+			}
+		}
+
+		return Text::mark( $excerpt, $terms );
+	}
 }

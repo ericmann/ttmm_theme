@@ -171,11 +171,9 @@ class ArchiveTemplatesTest extends TTM_IntegrationTestCase {
 	}
 
 	/**
-	 * SPEC §6.6 "Search": H1 "Search", the summary reads the query and result count via
-	 * `ttm/search-summary`, and each row carries a category kicker (Decision "New bindings").
-	 * R1-01: the row is a single whole-row anchor with the headline first (rule 33); the
-	 * kicker is bound plain text (`ttm/section-label`, `search-row` format) after the title,
-	 * not `core/post-terms` (which would nest a second anchor).
+	 * 01 §4.40–4.42: the search page's h1 is the field's label, the query is the field's value,
+	 * the stats read the count, and each row is a single whole-row anchor (rule 33) whose
+	 * headline comes first and carries the query in `<mark>`, with a plain category kicker.
 	 */
 	public function test_search_template_renders_query_and_rows(): void {
 		$this->set_now( '2026-09-20 12:00:00' );
@@ -186,6 +184,7 @@ class ArchiveTemplatesTest extends TTM_IntegrationTestCase {
 				'post_status'   => 'publish',
 				'post_category' => [ $tech ],
 				'post_title'    => 'Findable Cache Article',
+				'post_date'     => '2026-09-01 08:00:00',
 			]
 		);
 		update_post_meta( $post, 'ttm_primary_category', $tech );
@@ -194,23 +193,67 @@ class ArchiveTemplatesTest extends TTM_IntegrationTestCase {
 
 		$html = $this->render_template( 'search' );
 
-		$this->assertStringContainsString( 'wp-block-search', $html );
-		$this->assertStringContainsString( 'ttm-archive-row', $html );
-		$this->assertStringContainsString( 'Findable Cache Article', $html );
-		$this->assertMatchesRegularExpression( '/<h1 class="[^"]*is-style-display-xl[^"]*">Search<\/h1>/', $html );
-		$this->assertStringContainsString( 'Results for “Findable”', $html );
-		$this->assertMatchesRegularExpression( '/<a href="[^"]+" class="wp-block-group ttm-archive-row[^"]*">\s*<h3 class="ttm-archive-row__title/', $html );
+		$this->assertMatchesRegularExpression( '/<h1 class="ttm-search-form__label"><label for="[^"]+">Search<\/label><\/h1>/', $html );
+		$this->assertSame( 1, substr_count( $html, '<h1' ) );
+		$this->assertMatchesRegularExpression( '/<input class="ttm-search-form__input"[^>]* name="s" value="Findable"/', $html );
+		$this->assertStringContainsString( '1 result · 2026', $html );
+		$this->assertStringContainsString( 'Ranked by relevance', $html );
+		$this->assertStringContainsString( 'ttm-search-filter', $html );
+		$this->assertMatchesRegularExpression( '/<a href="[^"]+" class="wp-block-group ttm-archive-row[^"]*">\s*<h3 class="[^"]*ttm-archive-row__title[^"]*"><mark>Findable<\/mark> Cache Article<\/h3>/', $html );
 		$this->assertStringNotContainsString( '<div class="wp-block-group ttm-archive-row', $html );
 		$this->assertMatchesRegularExpression( '/<p class="is-style-kicker[^"]*">Technology<\/p>/', $html );
+		$this->assertStringContainsString( '<span class="ttm-search-range">1–1 of 1</span>', $html );
+		$this->assertStringNotContainsString( 'ttm-search-browse', $html );
 	}
 
-	public function test_search_with_no_results_shows_nothing_matched(): void {
+	/**
+	 * F31: nothing found -> the message and the sections in place of rows, "Latest" beside
+	 * them, and no filter row, facets or pagination.
+	 */
+	public function test_search_with_no_results_offers_the_sections(): void {
+		$tech = $this->category_id( 'technology', 'Technology' );
+		self::factory()->post->create_many(
+			2,
+			[
+				'post_status'   => 'publish',
+				'post_category' => [ $tech ],
+			]
+		);
+
 		$this->go_to( '/?s=NoSuchThingAnywhere' );
 
 		$html = $this->render_template( 'search' );
 
 		$this->assertStringContainsString( 'Nothing matched “NoSuchThingAnywhere”.', $html );
+		$this->assertStringContainsString( 'ttm-search-browse__item', $html );
+		$this->assertStringContainsString( '2 articles →', $html );
+		$this->assertStringContainsString( 'ttm-latest', $html );
 		$this->assertStringNotContainsString( 'ttm-archive-row', $html );
+		$this->assertStringNotContainsString( 'ttm-search-filter', $html );
+		$this->assertStringNotContainsString( 'ttm-search-facets', $html );
+		$this->assertStringNotContainsString( 'wp-block-query-pagination', $html );
+	}
+
+	/**
+	 * F31: `/?s=` (the masthead's Search link) lists no posts and says nothing "matched".
+	 */
+	public function test_search_with_an_empty_query_is_the_starting_state(): void {
+		$tech = $this->category_id( 'technology', 'Technology' );
+		self::factory()->post->create(
+			[
+				'post_status'   => 'publish',
+				'post_category' => [ $tech ],
+			]
+		);
+
+		$this->go_to( '/?s=' );
+
+		$html = $this->render_template( 'search' );
+
+		$this->assertStringNotContainsString( 'ttm-archive-row', $html );
+		$this->assertStringNotContainsString( 'Nothing matched', $html );
+		$this->assertStringContainsString( 'ttm-search-browse__item', $html );
+		$this->assertStringContainsString( 'placeholder="Search 1 post"', $html );
 	}
 
 	/**

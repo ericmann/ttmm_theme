@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 use TTM\Core\Cli\Seeder;
 use TTM\Core\Config;
+use TTM\Core\Query\Search;
 
 abstract class TTM_IntegrationTestCase extends WP_UnitTestCase {
 
@@ -62,6 +63,7 @@ abstract class TTM_IntegrationTestCase extends WP_UnitTestCase {
 	public function tear_down(): void {
 		remove_all_filters( 'ttm_now' );
 		Config::reset();
+		Search::reset();
 		parent::tear_down();
 	}
 

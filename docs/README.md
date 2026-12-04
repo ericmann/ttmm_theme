@@ -47,7 +47,7 @@ The prototype is HTML for **reference only** — it is not theme code. Recreate 
 - Multi-author UX. There is one author; “by Eric Mann” is static in the masthead and dynamic only in the byline.
 - Dark mode (not designed; do not add).
 - E-commerce. Book purchase links are plain outbound links.
-- Search UI beyond a core Search block in the footer (not drawn — use core, styled per tokens).
+- Search as you type, and any search overlay. The search page is drawn (01 §4.40–4.44) and server-rendered; Jetpack Search, when the site has it, supplies ranking and facet counts in its server-side mode.
 
 ## Architecture decision: theme + companion plugin
 **Separate them.** The user’s convention (and WordPress best practice) is that a theme owns presentation and a plugin owns data that must survive a theme switch.

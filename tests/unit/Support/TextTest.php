@@ -120,4 +120,48 @@ class TextTest extends TestCase {
 		$this->assertSame( 2, Text::reading_minutes( 231, 230 ) );
 		$this->assertSame( 5, Text::reading_minutes( 1000, 230 ) );
 	}
+
+	public function test_search_terms_drop_stop_words_short_words_and_endings(): void {
+		$this->assertSame( [ 'kubernet', 'deployment', 'php' ], Text::search_terms( 'The Kubernetes deployments "of" PHP', 5 ) );
+		$this->assertSame( [ 'the', 'of' ], Text::search_terms( 'the of', 5 ) );
+		$this->assertSame( [], Text::search_terms( ' ? ', 5 ) );
+	}
+
+	public function test_mark_wraps_whole_words_that_begin_with_a_term_and_escapes_the_rest(): void {
+		$this->assertSame(
+			'A &lt;b&gt;<mark>Kubernetes</mark>&lt;/b&gt; &amp; <mark>kube</mark> tool, not minikube',
+			Text::mark( 'A <b>Kubernetes</b> & kube tool, not minikube', [ 'kube' ] )
+		);
+	}
+
+	public function test_mark_without_terms_or_matches_only_escapes(): void {
+		$this->assertSame( 'Tom &amp; Jerry', Text::mark( 'Tom & Jerry', [] ) );
+		$this->assertSame( 'Tom &amp; Jerry', Text::mark( 'Tom & Jerry', [ 'spike' ] ) );
+	}
+
+	public function test_has_term_matches_word_starts_case_insensitively(): void {
+		$this->assertTrue( Text::has_term( 'Deployments are hard', [ 'deployment' ] ) );
+		$this->assertFalse( Text::has_term( 'Redeployment', [ 'deployment' ] ) );
+		$this->assertFalse( Text::has_term( 'anything', [] ) );
+	}
+
+	public function test_snippet_is_the_passage_around_the_first_match(): void {
+		$text = str_repeat( 'alpha beta gamma delta ', 10 ) . 'then Kubernetes arrives ' . str_repeat( 'epsilon zeta eta theta ', 10 );
+
+		$snippet = Text::snippet( $text, [ 'kubernet' ], 80 );
+
+		$this->assertStringStartsWith( '… ', $snippet );
+		$this->assertStringEndsWith( ' …', $snippet );
+		$this->assertStringContainsString( 'then Kubernetes arrives', $snippet );
+		$this->assertLessThanOrEqual( 84, mb_strlen( $snippet ) );
+		// Cut at word boundaries: every word in the passage is a whole word of the text.
+		foreach ( preg_split( '/\s+/', trim( $snippet, '… ' ) ) as $word ) {
+			$this->assertContains( $word, [ 'alpha', 'beta', 'gamma', 'delta', 'then', 'Kubernetes', 'arrives', 'epsilon', 'zeta', 'eta', 'theta' ] );
+		}
+	}
+
+	public function test_snippet_has_no_ellipsis_at_the_ends_of_the_text_and_is_empty_without_a_match(): void {
+		$this->assertSame( 'Kubernetes is here', Text::snippet( "Kubernetes  is\nhere", [ 'kubernet' ], 80 ) );
+		$this->assertSame( '', Text::snippet( 'nothing to see', [ 'kubernet' ], 80 ) );
+	}
 }

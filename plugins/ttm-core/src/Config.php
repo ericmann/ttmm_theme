@@ -132,6 +132,21 @@ class Config {
 			'article.more_in_section'          => 3,
 			'reading.words_per_minute'         => 230,
 
+			// Search results page (01 §4.40–4.43). Results per page.
+			'search.per_page'                  => 10,
+			// Most matching posts read to count facets when Jetpack Search is not the engine;
+			// at the cap the counts are a sample and are not printed — ⚠️ ASSUMPTION.
+			'search.scan_limit'                => 500,
+			// Length, in characters, of the passage shown when a result's title and excerpt
+			// do not hold the query — ⚠️ ASSUMPTION.
+			'search.snippet_chars'             => 180,
+			// Shortest query word whose plural or verb ending is cut before marking.
+			'search.min_stem'                  => 5,
+			// Most series listed beside the results.
+			'search.series_limit'              => 5,
+			// Category buckets asked of Jetpack Search (sections plus their sub-categories).
+			'search.section_buckets'           => 20,
+
 			'verse.endpoint'                   => 'https://dailymedtoday.com/api/v1/meditations/',
 			'verse.item_url_pattern'           => 'https://dailymedtoday.com/meditation/%s',
 			'verse.fetch_hour'                 => 5,

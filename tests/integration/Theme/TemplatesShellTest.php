@@ -29,7 +29,9 @@ class TemplatesShellTest extends TTM_IntegrationTestCase {
 		$html = $this->render( '404' );
 
 		$this->assertStringContainsString( 'Not here.', $html );
-		$this->assertStringContainsString( 'wp-block-search', $html );
+		$this->assertStringContainsString( 'ttm-search-form', $html );
+		// Outside a search the field's label is not a second h1.
+		$this->assertStringContainsString( '<p class="ttm-search-form__label">', $html );
 		$this->assertStringContainsString( 'ttm-series-strip', $html );
 		$this->assertSame( 4, substr_count( $html, 'ttm-numbered__row' ) );
 		$this->assertStringContainsString( 'ttm-cell-heading is-rail', $html );

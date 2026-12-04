@@ -1,0 +1,81 @@
+/* ttm/search-form: loaded only where the block renders (inc/block-css.php). */
+
+/* 4.40 search form */
+.ttm-search-form {
+	margin: 0;
+}
+
+/* The label is the search page's h1; .ttm-archive-head h1 must not size it. */
+.ttm-search-form .ttm-search-form__label {
+	margin: 0 0 10px;
+	font-size: var(--wp--preset--font-size--caption);
+	font-weight: 600;
+	line-height: 1.2;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--wp--preset--color--accent-700);
+}
+
+.ttm-search-form__field {
+	display: flex;
+	align-items: flex-end;
+	gap: var(--wp--preset--spacing--40);
+	border-bottom: 2px solid var(--wp--preset--color--text);
+}
+
+.ttm-search-form__input {
+	flex: 1 1 auto;
+	box-sizing: border-box;
+	min-width: 0;
+	width: 100%;
+	margin: 0 0 0 -0.058em;
+	padding: 0 0 6px;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	color: var(--wp--preset--color--text);
+	font-family: inherit;
+	font-size: var(--wp--preset--font-size--display-m);
+	font-weight: 800;
+	line-height: 1;
+	letter-spacing: -0.03em;
+	appearance: none;
+}
+
+.ttm-search-form__input::placeholder {
+	color: var(--wp--preset--color--neutral-600);
+	opacity: 1;
+}
+
+.ttm-search-form__input::-webkit-search-cancel-button {
+	display: none;
+}
+
+.ttm-search-form__input:focus-visible {
+	outline-offset: 6px;
+}
+
+.ttm-search-form__submit {
+	flex: none;
+	margin-bottom: var(--wp--preset--spacing--30);
+	font-family: inherit;
+	cursor: pointer;
+}
+
+/* 404: the field sits between the dek and the series strip. */
+main > .ttm-search-form {
+	max-width: 880px;
+	margin: var(--wp--preset--spacing--60) 0 var(--wp--preset--spacing--80);
+}
+
+@media (max-width: 720px) {
+
+	.ttm-search-form__input {
+		font-size: var(--wp--preset--font-size--featured);
+	}
+
+	.ttm-search-form__submit {
+		min-height: 44px;
+		margin-bottom: var(--wp--preset--spacing--20);
+	}
+}
