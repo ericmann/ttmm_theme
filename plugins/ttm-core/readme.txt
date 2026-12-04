@@ -43,6 +43,9 @@ site owner's byline.
   facet counts. Without it WordPress's own search answers the same URLs. Instant Search (the
   overlay) must be off: see docs/DEPLOYMENT.md.
 * An empty search (`/?s=`) no longer lists every post.
+* Development dependencies updated (the WordPress packages, Playwright 1.65.1, Playground CLI
+  3.1.65, jsdom, eslint-plugin-jest, Brain Monkey 2.8.0, wp-cli stubs) and patched for new
+  advisories in cross-spawn, ws, minimatch and http-proxy-middleware. None ships in the zips.
 
 = 0.3.16 =
 * No change in the plugin's code. Maintenance release: the Playground CLI's isomorphic-git
