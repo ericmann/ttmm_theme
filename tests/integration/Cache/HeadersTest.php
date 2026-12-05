@@ -53,6 +53,44 @@ class HeadersTest extends TTM_IntegrationTestCase {
 		$this->assertSame( 'public, max-age=300, s-maxage=3600, stale-while-revalidate=60, stale-if-error=604800', $value );
 	}
 
+	public function test_search_gets_one_hour(): void {
+		$this->set_now( '2026-09-20 12:00:00' );
+
+		$value = Headers::for_request(
+			[
+				'search' => true,
+				'method' => 'GET',
+			]
+		);
+
+		$this->assertSame( 'public, max-age=300, s-maxage=3600, stale-while-revalidate=60, stale-if-error=604800', $value );
+	}
+
+	public function test_search_never_outlives_the_day_boundary(): void {
+		$this->set_now( '2026-09-20 23:40:00' );
+
+		$value = Headers::for_request(
+			[
+				'search' => true,
+				'method' => 'GET',
+			]
+		);
+
+		$this->assertSame( 'public, max-age=300, s-maxage=1200, stale-while-revalidate=60, stale-if-error=604800', $value );
+	}
+
+	public function test_logged_in_search_gets_no_store(): void {
+		$value = Headers::for_request(
+			[
+				'search'    => true,
+				'logged_in' => true,
+				'method'    => 'GET',
+			]
+		);
+
+		$this->assertSame( 'no-store', $value );
+	}
+
 	public function test_logged_in_gets_no_store(): void {
 		$value = Headers::for_request(
 			[

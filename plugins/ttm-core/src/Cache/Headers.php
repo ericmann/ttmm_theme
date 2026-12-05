@@ -44,6 +44,7 @@ class Headers {
 				'admin'     => is_admin(),
 				'rest'      => false,
 				'feed'      => is_feed(),
+				'search'    => is_search(),
 				'logged_in' => is_user_logged_in(),
 				'commenter' => self::is_commenter(),
 				'method'    => isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( (string) $_SERVER['REQUEST_METHOD'] ) : 'GET', // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- read-only method check, never persisted or output.
@@ -99,7 +100,7 @@ class Headers {
 	/**
 	 * Pure decision: the `Cache-Control` value for a request shape, or `null` for "send nothing".
 	 *
-	 * @param array{admin?:bool, rest?:bool, feed?:bool, logged_in?:bool, commenter?:bool, method?:string} $flags Request shape.
+	 * @param array{admin?:bool, rest?:bool, feed?:bool, search?:bool, logged_in?:bool, commenter?:bool, method?:string} $flags Request shape.
 	 * @return string|null
 	 */
 	public static function for_request( array $flags ): ?string {
@@ -113,6 +114,12 @@ class Headers {
 
 		if ( ! empty( $flags['feed'] ) ) {
 			return self::header_value( (int) Config::get( 'cache.feed_seconds', 3600 ) );
+		}
+
+		// No publish purge reaches a search URL, so its age is the only bound on a stale result.
+		// Never past the day boundary: the page carries the masthead's date like any other.
+		if ( ! empty( $flags['search'] ) ) {
+			return self::header_value( min( (int) Config::get( 'cache.search_seconds', 3600 ), self::max_age( Clock::now() ) ) );
 		}
 
 		return self::header_value( self::max_age( Clock::now() ) );

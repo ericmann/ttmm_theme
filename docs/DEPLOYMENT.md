@@ -4,7 +4,7 @@ The site is meant to behave like a static site: Cloudflare caches whole pages at
 
 ## 1. What the plugin does on its own
 
-- Sends `Cache-Control: public, max-age=N, s-maxage=N, stale-while-revalidate=60, stale-if-error=604800` on anonymous front-end responses, where `N` is the number of seconds until the next local **midnight** or the next local **06:00** (`cache.verse_boundary_hour`), whichever comes first, clamped to `[60, 86400]`. Feeds get one hour; feeds and `ttm/v1` REST responses carry the same two stale directives. Logged-in and admin requests get `no-store`, never a stale directive.
+- Sends `Cache-Control: public, max-age=N, s-maxage=N, stale-while-revalidate=60, stale-if-error=604800` on anonymous front-end responses, where `N` is the number of seconds until the next local **midnight** or the next local **06:00** (`cache.verse_boundary_hour`), whichever comes first, clamped to `[60, 86400]`. Feeds get one hour. Search pages get one hour too (`cache.search_seconds`), or less when the boundary is nearer, because no purge reaches a search URL; feeds and `ttm/v1` REST responses carry the same two stale directives. Logged-in and admin requests get `no-store`, never a stale directive.
 - The stale directives (`cache.stale_revalidate_seconds`, `cache.stale_if_error_seconds`; `0` omits either) let the edge answer from its last good copy while it refetches, and keep serving pages for up to a week when the origin is unreachable (a home network or power outage). A stale page shows yesterday's masthead date until the origin returns; that is the intended trade.
 - Sets `$batcache['max_age']` to the same `N` when Batcache is present.
 - Fires `ttm_purge_urls` with the affected URLs when a post is published, updated, unpublished or scheduled, when the verse is fetched, and when series, books or settings change. The affected set is: the front page, the post URL, every section archive the post is in, its series archive, `/series/`, `/writing/` when relevant, and the relevant feeds.
@@ -151,7 +151,9 @@ WordPress's own search answers it. With Jetpack Search:
 - Jetpack's search widgets and its "Search filters" sidebar are not used; remove them. While
   that widget exists Jetpack keeps only its own aggregations in the result, and every
   unfiltered search costs the second request too.
-- Search pages are not cached per visitor state, but each new query is one origin request and
-  one request to WordPress.com. If an edge cache sits in front of the site, a short TTL on
-  `?s=` pages keyed by the whole query string is safe: the page has no per-visitor markup.
+- Search pages have no per-visitor markup and are sent with `s-maxage` of one hour
+  (`cache.search_seconds`), never past the day boundary, so an edge cache may keep them: a
+  repeated search then costs no origin request and no request to WordPress.com. A new post can
+  be missing from a cached search for up to that hour; publishing does not purge search URLs.
+  The edge must key on the whole query string, and must not have a rule that bypasses `?s=`.
 

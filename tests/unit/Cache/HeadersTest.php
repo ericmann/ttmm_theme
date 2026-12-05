@@ -195,6 +195,19 @@ class HeadersTest extends TestCase {
 		$this->assertSame( 'public, max-age=300, s-maxage=3600, stale-while-revalidate=60, stale-if-error=604800', $value );
 	}
 
+	public function test_search_seconds_is_tunable(): void {
+		$this->stub_config( [ 'cache.search_seconds' => 60 ] );
+
+		$value = Headers::for_request(
+			[
+				'search' => true,
+				'method' => 'GET',
+			]
+		);
+
+		$this->assertSame( 'public, max-age=60, s-maxage=60, stale-while-revalidate=60, stale-if-error=604800', $value );
+	}
+
 	public function test_no_store_never_carries_stale_directives(): void {
 		$this->stub_config();
 
