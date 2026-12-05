@@ -590,6 +590,19 @@ class Values {
 	}
 
 	/**
+	 * The line under a search that Jetpack answered for a corrected spelling: what was typed
+	 * found nothing, and whose results these are.
+	 *
+	 * @param string $typed     The query as typed.
+	 * @param string $corrected The query searched for.
+	 * @return string
+	 */
+	public static function search_corrected( string $typed, string $corrected ): string {
+		/* translators: 1: the search query as typed, 2: the corrected query the results are for. */
+		return sprintf( __( 'No results for “%1$s”. Showing results for “%2$s”.', 'ttm-core' ), $typed, $corrected );
+	}
+
+	/**
 	 * "14 results · 2025–2026" (one year collapses; no years, no range); '' when nothing was
 	 * found.
 	 *

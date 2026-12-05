@@ -16,6 +16,7 @@ use TTM\Core\Meta\SeriesPosition;
 use TTM\Core\Query\Archive;
 use TTM\Core\Query\Search;
 use TTM\Core\Query\SearchFacets;
+use TTM\Core\Query\SearchJetpack;
 use TTM\Core\Query\SeriesIndex;
 use TTM\Core\Support\Clock;
 use TTM\Core\Support\Dates;
@@ -282,6 +283,12 @@ class Sources {
 			return self::finalize( $found > 0 ? Values::search_order( SearchFacets::NEWEST === $params['sort'] ) : '', $block_instance, $attribute_name );
 		}
 
+		if ( 'corrected' === $format ) {
+			$corrected = SearchJetpack::corrected();
+
+			return self::finalize( '' === $corrected || $found <= 0 ? '' : Values::search_corrected( Search::query(), $corrected ), $block_instance, $attribute_name );
+		}
+
 		if ( 'count' === $format ) {
 			$years = $params['year'] > 0 ? [ $params['year'] ] : wp_list_pluck( Search::facets()['years'], 'year' );
 
@@ -350,7 +357,7 @@ class Sources {
 	 * @return string[]
 	 */
 	private static function search_terms(): array {
-		return is_search() ? Text::search_terms( Search::query(), (int) Config::get( 'search.min_stem', 5 ) ) : [];
+		return is_search() ? Text::search_terms( Search::shown_query(), (int) Config::get( 'search.min_stem', 5 ) ) : [];
 	}
 
 	/**

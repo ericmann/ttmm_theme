@@ -65,6 +65,18 @@ class Search {
 	}
 
 	/**
+	 * The words the results were found for: Jetpack's corrected spelling when it searched for
+	 * that instead of what was typed, else the query as typed.
+	 *
+	 * @return string
+	 */
+	public static function shown_query(): string {
+		$corrected = SearchJetpack::corrected();
+
+		return '' === $corrected ? self::query() : $corrected;
+	}
+
+	/**
 	 * Shape the main search query: page size, filters and sort. An empty query matches nothing
 	 * (WordPress would list every post).
 	 *
