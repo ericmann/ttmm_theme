@@ -69,13 +69,21 @@ test( `selectors: every non-exempt .ttm-/.is-style- selector matches >= 1 elemen
 
 	for ( const path of SCREENS ) {
 		await page.goto( path );
-		for ( const query of candidates.keys() ) {
-			const count = await page.evaluate(
-				( sel ) => document.querySelectorAll( sel ).length,
-				query
+		// One round trip per screen: three more screens (search) put a call per selector
+		// past the test timeout.
+		const counts = await page.evaluate(
+			( selectors ) =>
+				selectors.map(
+					( sel ) => document.querySelectorAll( sel ).length
+				),
+			[ ...candidates.keys() ]
+		);
+		[ ...candidates.keys() ].forEach( ( query, index ) => {
+			matchCounts.set(
+				query,
+				matchCounts.get( query ) + counts[ index ]
 			);
-			matchCounts.set( query, matchCounts.get( query ) + count );
-		}
+		} );
 	}
 
 	const unmatched = [ ...matchCounts.entries() ]

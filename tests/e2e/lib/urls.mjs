@@ -20,6 +20,10 @@
  * - `seriesEntry`: the seeded fiction serial "The Quiet Ledger" (`taxonomy-series.html`).
  * - `tagArchive`: the "wordpress" tag archive (`tag.html`).
  * - `search`: a search results page (`search.html`).
+ * - `searchFiltered`: the same template with a section, a year and the newest-first sort set
+ *   (01 §4.41–4.42: the active chip, the current year, the series list).
+ * - `searchNone`: a search that finds nothing, and `searchStart`: `/?s=` with no query, the
+ *   masthead "Search" link's target (F31, 01 §4.43).
  * - `about`: the seeded "About" page (`page.html`), the eighth screen (P4-03, SPEC §8 Phase 4).
  * - `notFound`: the 404 template (`404.html`).
  * - `articleNoSeries`: the seeded Technology post `transients-object-caches-and-fast-enough`,
@@ -39,6 +43,9 @@ export const SCREENS = {
 	seriesEntry: '/series/the-quiet-ledger/',
 	tagArchive: '/tag/wordpress/',
 	search: '/?s=ledger',
+	searchFiltered: '/?s=wordpress&section=security&yr=2026&sort=newest',
+	searchNone: '/?s=zzqxj',
+	searchStart: '/?s=',
 	about: '/about/',
 	notFound: '/this-page-does-not-exist/',
 	articleNoSeries: '/transients-object-caches-and-fast-enough/',

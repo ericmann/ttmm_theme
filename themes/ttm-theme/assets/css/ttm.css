@@ -297,10 +297,6 @@ p.is-style-poster {
 	max-width: 60em;
 }
 
-.ttm-archive-head__summary {
-	margin: 0;
-}
-
 .is-style-dek-l {
 	font-size: 21px;
 	font-weight: 400;
@@ -779,7 +775,7 @@ blockquote.is-style-pull cite,
 		font-size: var(--wp--preset--font-size--micro);
 	}
 
-	.ttm-masthead-front__links a:not(:first-child) {
+	.ttm-masthead-front__links a:nth-child(n+3) {
 		display: none;
 	}
 
@@ -886,8 +882,10 @@ html:has(.ttm-masthead-inner) {
 
 @media (max-width: 720px) {
 
+	/* Phone: "Search" sits before "Menu". */
 	.ttm-masthead-inner {
-		grid-template-columns: 1fr auto;
+		grid-template-columns: 1fr auto auto;
+		column-gap: var(--wp--preset--spacing--40);
 		padding: 12px 0 10px;
 	}
 
@@ -896,8 +894,17 @@ html:has(.ttm-masthead-inner) {
 	}
 
 	.ttm-masthead-inner__by,
-	.ttm-masthead-inner__aside {
+	.ttm-masthead-inner__aside a:not(.ttm-masthead__search) {
 		display: none;
+	}
+
+	.ttm-masthead-inner__aside {
+		order: 1;
+		font-size: var(--wp--preset--font-size--micro);
+	}
+
+	.ttm-masthead-inner__nav {
+		order: 2;
 	}
 
 	/* S2: re-hide core's list at 600-720px; show "Menu". */
@@ -2485,37 +2492,46 @@ ul.modern-footnotes-list,
 	text-align: right;
 }
 
-.ttm-search .wp-block-search__inside-wrapper {
-	display: flex;
-	gap: 6px;
-}
-
-.ttm-search .wp-block-search__input,
-.ttm-search .wp-block-search__button {
-	border: var(--ttm-rule-1);
-	font-size: var(--wp--preset--font-size--body-s);
-	border-radius: 0;
-}
-
-.ttm-search .wp-block-search__input {
-	flex-grow: 0;
-	width: 320px;
-}
-
-@media (max-width: 720px) {
-
-	.ttm-search .wp-block-search__input {
-		flex-grow: 1;
-		width: auto;
-	}
-}
-
-.ttm-search .wp-block-search__button {
-	background: transparent;
+/* Search (4.40-4.43): the blocks' own rules are in css/blocks/search-*.css. */
+.ttm-masthead__search {
+	font-weight: 600;
 	color: var(--wp--preset--color--text);
-	padding: 8px 14px;
-	font-weight: 800;
-	cursor: pointer;
+}
+
+.ttm-search-stats {
+	font-size: 13px;
+	line-height: 1.6;
+	color: var(--wp--preset--color--neutral-700);
+	font-feature-settings: "tnum";
+}
+
+/* stylelint-disable-next-line no-descending-specificity */
+.ttm-archive-head.is-style-grid-8-4 .ttm-search-stats p {
+	margin: 0;
+}
+
+.ttm-archive-row mark {
+	background: color-mix(in oklch, var(--wp--preset--color--accent) 22%, transparent);
+	color: inherit;
+}
+
+.ttm-search-range {
+	font-weight: 400;
+	color: var(--wp--preset--color--neutral-700);
+	font-feature-settings: "tnum";
+}
+
+@media (max-width: 1024px) {
+
+	.ttm-search-head,
+	.ttm-search-body {
+		row-gap: var(--wp--preset--spacing--40);
+	}
+
+	/* The year facet reorders above the results (search-facets.css). */
+	.ttm-archive-body aside.ttm-search-aside {
+		display: contents;
+	}
 }
 
 /* 4.24 static page */

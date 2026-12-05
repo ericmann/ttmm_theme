@@ -19,7 +19,7 @@ Decisions the design leaves to the build/planning pass. Each has the design’s 
 | Q13 | About page portrait | **Optional**, colour, 3:4 in the aside beside the text (owner, 2026-10-30; was 3:2 above the H1) | Owner supplies. |
 | Q14 | Italic font file | **Load 400 italic** (Archivo has true italics) | Skip 600/800 italic. |
 | Q15 | Analytics/consent UI | **None designed** | If required, a single 12px neutral-700 line above the footer, no banner. |
-| Q16 | Search results ranking | **Core** | Design covers layout only. |
+| Q16 | Search results ranking | **The engine’s** | WordPress core by default; Jetpack Search’s ranking when its server-side mode is on (owner, 2026-12-04). The theme and plugin never rank. |
 | Q17 | Migration of existing series | Owner lists them; `wp ttm series:assign` from tags, hand-correct part numbers | Do before launch so the hub isn’t empty (F4/F5 would otherwise show completed-only). |
 | Q18 | Sticky-post behaviour | **Sticky within 30 days = lead**; older stickies ignored | Documented in `03 §7`. |
 | Q19 | Phone nav: overlay vs scroll row on inner pages | **Overlay** via core Navigation “Menu” on inner pages; **scroll row** on the front page only | The front page has room for the row; inner pages want the header short. |

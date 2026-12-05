@@ -14,6 +14,8 @@ use TTM\Core\Config;
 use TTM\Core\Meta\PrimaryCategory;
 use TTM\Core\Meta\SeriesPosition;
 use TTM\Core\Query\Archive;
+use TTM\Core\Query\Search;
+use TTM\Core\Query\SearchFacets;
 use TTM\Core\Query\SeriesIndex;
 use TTM\Core\Support\Clock;
 use TTM\Core\Support\Dates;
@@ -37,6 +39,7 @@ class Sources {
 		add_filter( 'render_block_core/heading', [ self::class, 'drop_empty_bound' ], 20, 2 );
 		add_filter( 'render_block_core/query-pagination-next', [ self::class, 'label_next' ], 10, 3 );
 		add_filter( 'render_block_core/query-pagination-previous', [ self::class, 'label_previous' ], 10, 3 );
+		add_filter( 'render_block_core/query-pagination', [ self::class, 'search_range' ], 10, 3 );
 	}
 
 	/**
@@ -204,6 +207,24 @@ class Sources {
 		);
 
 		register_block_bindings_source(
+			'ttm/search-title',
+			[
+				'label'              => __( 'TTM: Search result title', 'ttm-core' ),
+				'get_value_callback' => [ self::class, 'search_title' ],
+				'uses_context'       => [ 'postId' ],
+			]
+		);
+
+		register_block_bindings_source(
+			'ttm/search-dek',
+			[
+				'label'              => __( 'TTM: Search result excerpt', 'ttm-core' ),
+				'get_value_callback' => [ self::class, 'search_dek' ],
+				'uses_context'       => [ 'postId' ],
+			]
+		);
+
+		register_block_bindings_source(
 			'ttm/author-name',
 			[
 				'label'              => __( 'TTM: Author name', 'ttm-core' ),
@@ -238,24 +259,133 @@ class Sources {
 	}
 
 	/**
-	 * `ttm/search-summary` (Decision "New bindings"): '' outside `is_search()`.
+	 * `ttm/search-summary`: '' outside `is_search()`. `{"format":"count"}` -> "14 results ·
+	 * 2025–2026", `{"format":"order"}` -> "Ranked by relevance" / "Newest first" (both '' when
+	 * nothing was found); no format -> "Results for “{q}”" or "Nothing matched “{q}”." ('' for
+	 * an empty query).
+	 *
+	 * @param array{format?: string} $source_args    `{format: 'count'|'order'}` or none.
+	 * @param WP_Block               $block_instance Consuming block.
+	 * @param string                 $attribute_name Consuming attribute.
+	 * @return string
+	 */
+	public static function search_summary( array $source_args, $block_instance, string $attribute_name ): string {
+		if ( ! is_search() ) {
+			return '';
+		}
+
+		$format = (string) ( $source_args['format'] ?? '' );
+		$found  = Search::found();
+		$params = Search::params();
+
+		if ( 'order' === $format ) {
+			return self::finalize( $found > 0 ? Values::search_order( SearchFacets::NEWEST === $params['sort'] ) : '', $block_instance, $attribute_name );
+		}
+
+		if ( 'count' === $format ) {
+			$years = $params['year'] > 0 ? [ $params['year'] ] : wp_list_pluck( Search::facets()['years'], 'year' );
+
+			return self::finalize(
+				Values::search_count( $found, empty( $years ) ? null : (int) min( $years ), empty( $years ) ? null : (int) max( $years ) ),
+				$block_instance,
+				$attribute_name
+			);
+		}
+
+		return self::finalize( '' === Search::query() ? '' : Values::search_summary( get_search_query(), $found ), $block_instance, $attribute_name );
+	}
+
+	/**
+	 * `ttm/search-title`: the looped post's title with the query's words in `<mark>` (plain
+	 * outside a search). HTML only in a paragraph or heading's `content`.
 	 *
 	 * @param array<string, mixed> $source_args    Unused: no args.
 	 * @param WP_Block             $block_instance Consuming block.
 	 * @param string               $attribute_name Consuming attribute.
 	 * @return string
 	 */
-	public static function search_summary( array $source_args, $block_instance, string $attribute_name ): string {
+	public static function search_title( array $source_args, $block_instance, string $attribute_name ): string {
 		unset( $source_args );
 
-		if ( ! is_search() ) {
+		$post = self::context_post( $block_instance );
+		if ( ! $post ) {
 			return '';
 		}
 
-		global $wp_query;
-		$found = $wp_query instanceof \WP_Query ? (int) $wp_query->found_posts : 0;
+		return self::finalize( Text::mark( self::plain( get_the_title( $post ) ), self::search_terms() ), $block_instance, $attribute_name, true, true );
+	}
 
-		return self::finalize( Values::search_summary( get_search_query(), $found ), $block_instance, $attribute_name );
+	/**
+	 * `ttm/search-dek`: the looped post's excerpt with the query's words marked, or the
+	 * passage of its text around the first match when neither title nor excerpt holds one
+	 * (`Values::search_dek()`).
+	 *
+	 * @param array<string, mixed> $source_args    Unused: no args.
+	 * @param WP_Block             $block_instance Consuming block.
+	 * @param string               $attribute_name Consuming attribute.
+	 * @return string
+	 */
+	public static function search_dek( array $source_args, $block_instance, string $attribute_name ): string {
+		unset( $source_args );
+
+		$post = self::context_post( $block_instance );
+		if ( ! $post ) {
+			return '';
+		}
+
+		$value = Values::search_dek(
+			self::plain( get_the_title( $post ) ),
+			self::plain( get_the_excerpt( $post ) ),
+			self::plain( strip_shortcodes( (string) $post->post_content ) ),
+			self::search_terms(),
+			(int) Config::get( 'search.snippet_chars', 180 )
+		);
+
+		return self::finalize( $value, $block_instance, $attribute_name, true );
+	}
+
+	/**
+	 * The words of the page's search query worth marking; none outside a search.
+	 *
+	 * @return string[]
+	 */
+	private static function search_terms(): array {
+		return is_search() ? Text::search_terms( Search::query(), (int) Config::get( 'search.min_stem', 5 ) ) : [];
+	}
+
+	/**
+	 * Markup as plain text: tags and comments out, entities decoded, whitespace collapsed.
+	 *
+	 * @param string $html Markup.
+	 * @return string
+	 */
+	private static function plain( string $html ): string {
+		return trim( (string) preg_replace( '/\s+/u', ' ', html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) );
+	}
+
+	/**
+	 * `render_block_core/query-pagination` on a search page: "1–10 of 14" between the two
+	 * links.
+	 *
+	 * @param string               $content Rendered block HTML.
+	 * @param array<string, mixed> $parsed  Parsed block.
+	 * @param WP_Block|null        $block   The pagination block.
+	 * @return string
+	 */
+	public static function search_range( string $content, array $parsed = [], $block = null ): string {
+		unset( $parsed );
+
+		if ( ! is_search() || empty( $block->context['query']['inherit'] ) ) {
+			return $content;
+		}
+
+		global $wp_query;
+		$range = Values::search_range( max( 1, (int) get_query_var( 'paged' ) ), (int) Config::get( 'search.per_page', 10 ), (int) $wp_query->post_count, Search::found() );
+		if ( '' === $range || ! preg_match( '/<(?:a|span)\b[^>]*class="wp-block-query-pagination-next/', $content, $next, PREG_OFFSET_CAPTURE ) ) {
+			return $content;
+		}
+
+		return substr_replace( $content, '<span class="ttm-search-range">' . esc_html( $range ) . '</span>', (int) $next[0][1], 0 );
 	}
 
 	/**
@@ -738,6 +868,11 @@ class Sources {
 			return $content;
 		}
 
+		// A search that found nothing has no pages to step through (F31).
+		if ( is_search() && 0 === Search::found() ) {
+			return '';
+		}
+
 		// Decision "Pagination": core renders '' when there is no next/previous page; that
 		// side becomes a disabled, unlinked span with the literal (year-less) label.
 		if ( '' === trim( $content ) ) {
@@ -746,11 +881,11 @@ class Sources {
 			return sprintf(
 				'<span class="wp-block-query-pagination-%1$s is-disabled">%2$s</span>',
 				$tag,
-				esc_html( Values::pagination_disabled_label( $dir ) )
+				esc_html( is_search() ? Values::search_page_label( $dir ) : Values::pagination_disabled_label( $dir ) )
 			);
 		}
 
-		$label = self::resolve_pagination_label( $dir );
+		$label = is_search() ? Values::search_page_label( $dir ) : self::resolve_pagination_label( $dir );
 		if ( '' === $label ) {
 			return $content;
 		}
@@ -944,17 +1079,21 @@ class Sources {
 	}
 
 	/**
-	 * Only `ttm/meta-line` into `core/paragraph`'s `content` attribute may carry HTML; every
-	 * other source/attribute combination is plain text (SPEC §6.3).
+	 * An HTML-capable source keeps its markup only in `core/paragraph`'s `content` attribute
+	 * (and, for the search title's `<mark>`, `core/heading`'s); every other source/attribute
+	 * combination is plain text (SPEC §6.3).
 	 *
 	 * @param string   $value          The source's raw value.
 	 * @param WP_Block $block_instance Consuming block.
 	 * @param string   $attribute_name Consuming attribute.
 	 * @param bool     $allow_html     Whether this source is HTML-capable at all.
+	 * @param bool     $in_heading     Whether a heading's content may keep the markup too.
 	 * @return string
 	 */
-	private static function finalize( string $value, $block_instance, string $attribute_name, bool $allow_html = false ): string {
-		if ( $allow_html && 'core/paragraph' === ( $block_instance->name ?? '' ) && 'content' === $attribute_name ) {
+	private static function finalize( string $value, $block_instance, string $attribute_name, bool $allow_html = false, bool $in_heading = false ): string {
+		$block = (string) ( $block_instance->name ?? '' );
+
+		if ( $allow_html && 'content' === $attribute_name && ( 'core/paragraph' === $block || ( $in_heading && 'core/heading' === $block ) ) ) {
 			return $value;
 		}
 

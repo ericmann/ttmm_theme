@@ -65,6 +65,7 @@ $ttm_nav_links .= sprintf(
 
 	<!-- wp:paragraph {"className":"ttm-masthead-inner__aside"} -->
 	<p class="ttm-masthead-inner__aside">
+		<a class="ttm-masthead__search" href="<?php echo esc_url( home_url( '/?s=' ) ); ?>"><?php esc_html_e( 'Search', 'ttm-theme' ); ?></a>
 		<a href="<?php echo esc_url( home_url( '/newsletter/' ) ); ?>"><?php esc_html_e( 'Newsletter', 'ttm-theme' ); ?></a>
 		<a href="<?php echo esc_url( $ttm_feed_url ); ?>"><?php esc_html_e( 'RSS', 'ttm-theme' ); ?></a>
 		<a href="<?php echo esc_url( home_url( '/about/' ) ); ?>"><?php esc_html_e( 'About', 'ttm-theme' ); ?></a>

@@ -4,7 +4,7 @@ Tags: blocks, block-bindings, newspaper, series, block-theme
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 0.3.16
+Stable tag: 0.4.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -30,6 +30,22 @@ site owner's byline.
    publishing directly — every block and template degrades gracefully with no content.
 
 == Changelog ==
+
+= 0.4.0 =
+* Search. Four blocks for the search page: `ttm/search-form` (the query set as a headline),
+  `ttm/search-filter` (section chips with counts, and a Relevance / Newest sort),
+  `ttm/search-facets` (years and series beside the results) and `ttm/search-browse` (the
+  sections, when nothing was found). Search URLs take `section`, `yr` and `sort`.
+* Results mark the query's words in the headline and excerpt (`ttm/search-title`,
+  `ttm/search-dek` bindings); a result whose headline and excerpt don't hold the query shows
+  the passage of its text that does.
+* Jetpack Search, when its server-side mode answers the search, supplies the ranking and the
+  facet counts. Without it WordPress's own search answers the same URLs. Instant Search (the
+  overlay) must be off: see docs/DEPLOYMENT.md.
+* An empty search (`/?s=`) no longer lists every post.
+* Development dependencies updated (the WordPress packages, Playwright 1.65.1, Playground CLI
+  3.1.65, jsdom, eslint-plugin-jest, Brain Monkey 2.8.0, wp-cli stubs) and patched for new
+  advisories in cross-spawn, ws, minimatch and http-proxy-middleware. None ships in the zips.
 
 = 0.3.16 =
 * No change in the plugin's code. Maintenance release: the Playground CLI's isomorphic-git

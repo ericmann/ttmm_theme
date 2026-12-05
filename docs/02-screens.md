@@ -157,8 +157,8 @@ Not a screen; the reference render for `06-fallbacks.md`. Each frame shows a rea
 
 ## H. Not drawn — build from the system
 - **Tag archive / date archive** (`archive.html`): the `1e` layout with kicker “Tag” / “Month”, no filter row, no aside series section (keep Most read).
-- **Search results** (`search.html`): `1e` layout; header H1 “Search” with the query as the description line; rows as archive rows with the matched section as kicker; core Search block (styled `.input` + `.btn-secondary`) under the header.
-- **404**: inner masthead; H1 “Not here.” `display-xl`; paragraph 17px; core Search block; then the front page’s **Series strip** and a 4-item “Latest” list. Footer.
+- **Search results** (`search.html`): drawn since 0.4.0 (01 §4.40–4.44). `1e` layout: the search form §4.40 in the header’s left column with the count and order lines right; the filter row §4.41; rows §4.43 in the 8-col column with the year and series facets §4.42 in the aside; 10 per page. Nothing found or no query: §4.43’s empty state. Filters are plain links (`?s=…&section=…&yr=…&sort=newest`), so the page is a complete document without script.
+- **404**: inner masthead; H1 “Not here.” `display-xl`; paragraph 17px; the search form §4.40; then the front page’s **Series strip** and a 4-item “Latest” list. Footer.
 - **Static page** (`page.html`): inner masthead; H1 56px; body §4.24 in an 8-col column; the aside holds the featured image when there is one (the About portrait); footer.
 - **About page**: `page.html` + a colour portrait (the featured image, 3:4, at most 320px wide) in the right-hand aside beside the text; stacked below the text under 1025px — optional, the owner supplies it.
 - **Newsletter landing** (`/newsletter/`): `page.html` with the poster §4.33 immediately under the masthead, then body copy explaining cadence, then the last 6 issues if an archive exists (`07`).

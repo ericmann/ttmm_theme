@@ -1,0 +1,49 @@
+/* ttm/search-filter: loaded only where the block renders (inc/block-css.php). */
+
+/* 4.41 search filter row: .ttm-filter-row and .tag (ttm.css) carry the rest. */
+.ttm-search-filter .tag {
+	text-decoration: none;
+	font-feature-settings: "tnum";
+}
+
+.ttm-search-filter__count {
+	font-weight: 400;
+}
+
+.ttm-search-filter__sorts {
+	display: flex;
+	gap: 14px;
+}
+
+.ttm-search-filter__sort {
+	color: inherit;
+	text-decoration: none;
+}
+
+.ttm-search-filter__sort.is-current {
+	font-weight: 600;
+	color: var(--wp--preset--color--text);
+}
+
+.ttm-search-filter__sort:hover {
+	color: var(--wp--preset--color--accent-700);
+}
+
+/* Phone: the chips wrap (the archive filter row scrolls) so the sort stays in view. */
+@media (max-width: 720px) {
+
+	.ttm-search-filter.ttm-filter-row {
+		flex-wrap: wrap;
+		row-gap: var(--wp--preset--spacing--20);
+		overflow-x: visible;
+		white-space: normal;
+	}
+
+	.ttm-search-filter .tag {
+		padding: 6px 10px;
+	}
+
+	.ttm-search-filter__sorts {
+		padding: 6px 0;
+	}
+}

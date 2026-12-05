@@ -255,6 +255,22 @@ Grid 5/7. Left: kicker (status · categories), title `featured-series`, dek 16/1
 ### 4.39 Empty-state documentation frame
 Not a site component. The dashed neutral-400 frame in `3c` is a documentation device.
 
+### 4.40 Search form (`ttm/search-form` block; class `ttm-search-form`)
+The query is the headline. A kicker-set label “Search” (12/600 uppercase +0.08em accent-700; on the search page it is the page’s `<h1>`), then the field: the input at `display-m` (64px, phone 40) 800 / 1.0 / −0.03em with the display optical margin, no box, sitting on a **2px ink rule** with a `.btn-secondary` “Search” flush right on the same rule. Placeholder “Search 898 posts” (the published post count) in neutral-600. Used on the search page (left column of the archive header) and on the 404 in place of the core Search block.
+
+### 4.41 Search filter row (`ttm/search-filter` block; classes `ttm-search-filter ttm-filter-row`)
+The filter row §4.26 for search. “Filter”, then `.tag` chips: “All 14” and one chip per section that holds a result, each with its count (tnum, 400), in nav order; the active chip is `.tag-accent`. Right: the sort as two text links, “Relevance” and “Newest”; the current one ink/600, the other neutral-700. Counts on a chip ignore the section filter itself, so the other sections stay on a filtered page. Phone: chips wrap (they do not scroll) so the sort stays in view; chip padding 6 10.
+
+### 4.42 Search facets (`ttm/search-facets` block; class `ttm-search-facets`)
+In the aside, each under a rail cell heading (§4.4). **By year**: one row per year that holds a result, newest first: year 14/600 tnum, count 12px neutral-700 right, 1px rules, padding 10; the active year is 800 accent-700 with a “×” and links back to every year. **In series**: series whose parts matched: name 15/800, count right, linking to the series. ≤ 1024 the years become a chip row (surface chips, 11px, active accent-100) directly under the filter row and above the results; the series list stays below.
+
+### 4.43 Search results and the empty states
+Rows are archive rows (§4.27): date column, kicker (the result’s section), headline, line, meta. The query’s words are marked in the headline and the line: `mark` with a 22% accent tint behind ink text, no other change. The line is the post’s excerpt; when neither headline nor excerpt holds the query it is the passage of the text around the first match, with an ellipsis at each cut. Header right column, 13px neutral-700 tnum: “14 results · 2025–2026” / “Ranked by relevance” (or “Newest first”). Pagination: “← Previous” / “Next →” with “1–10 of 14” between (400, neutral-700); 10 per page.
+Nothing found (`ttm/search-browse`, class `ttm-search-browse`): “Nothing matched “{q}”.” 30/800/1.1 −0.02em, a 17px neutral-800 hint, a 2px rule, then “Browse by section”: one row per section (name 21/800, “439 articles →” 12px neutral-700 right, 1px rules); the aside holds the 404’s “Latest” list. No filter row, facets or pagination. An empty query (the masthead’s “Search” link) is the same without the message.
+
+### 4.44 Masthead search link
+“Search” leads the Newsletter · RSS · About links in both mastheads (ink/600, the others neutral-700) and goes to `/?s=`. Phone: the inner masthead keeps it, left of “Menu”; the front masthead shows Search and Newsletter.
+
 ## 5. States & interaction
 - Links: ink → accent on hover; no underline except within body copy (divider-coloured underline) and the verse attribution.
 - Headlines (`.ttm-item h3/h4`, lead, cell titles): accent on hover; the whole item is the link target.

@@ -133,3 +133,20 @@ Restore drill: `MIGRATION.md §1.2` is literally the restore procedure; if it wo
 **Beta hostname.** The k3s deployment is exposed as `beta.mann.blog` (`MIGRATION.md §3.1`), not the production hostname — content import and cleanup happen there, reviewed, before cut-over. It sits behind a Cloudflare Worker that answers every request with a 503 maintenance page except those from the owner's allow-listed IP (the route is added, fail closed, before the tunnel hostname exists), with `noindex` from the host-rewrite mu-plugin as a second layer. At cut-over the production hostname gets **Cloudflare Access** on `/wp-admin*` and `/wp-login.php` instead; the public pages stay public.
 
 **Real client IP for the newsletter rate limit.** `Newsletter\Handler::client_ip()` reads `$_SERVER['REMOTE_ADDR']` directly (SPEC §6.7) to bucket the custom-url provider's per-IP rate limit; it never trusts a client-supplied header. Behind a Cloudflare Tunnel, `REMOTE_ADDR` at the WordPress container is the `cloudflared` connection, not the visitor -- every visitor would share one rate-limit bucket, and one abusive visitor would lock out everyone else. Restore the real address from Cloudflare's `CF-Connecting-IP` header (which Cloudflare sets and strips any client-supplied copy of, so it can't be spoofed past the edge) *before* it reaches PHP, at the ingress: `cloudflared`'s `originRequest.httpHostHeader`/proxy config or an nginx sidecar in front of PHP with `set_real_ip_from` scoped to the tunnel's own address and `real_ip_header CF-Connecting-IP;`. Do this at the network layer, not in `Handler::client_ip()` itself -- trusting an arbitrary request header inside the plugin would let anyone spoof their rate-limit bucket the moment the tunnel changes or is bypassed.
+
+## Search
+
+The search page is rendered on the server; nothing on it needs script. With no search plugin
+WordPress's own search answers it. With Jetpack Search:
+
+- Turn **Instant Search off** (Jetpack › Search, or `wp option update instant_search_enabled 0`)
+  and leave the Search module on. In its overlay mode Jetpack returns no posts to the page
+  itself, so the results list would be empty for anyone without the overlay.
+- The plugin then reads ranking, section, year and series counts from Jetpack's own request
+  (`Query\SearchJetpack`). It never starts Jetpack and makes no request of its own unless a
+  section or year filter is set, when it asks once more for counts.
+- Jetpack's search widgets and its "Search filters" sidebar are not used; remove them.
+- Search pages are not cached per visitor state, but each new query is one origin request and
+  one request to WordPress.com. If an edge cache sits in front of the site, a short TTL on
+  `?s=` pages keyed by the whole query string is safe: the page has no per-visitor markup.
+

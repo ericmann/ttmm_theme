@@ -41,6 +41,7 @@ class Plugin {
 			Query\Cells::class,
 			Query\JournalExcerpt::class,
 			Query\Archive::class,
+			Query\Search::class,
 			Bindings\Sources::class,
 			Editor\Sidebar::class,
 			Editor\Columns::class,
