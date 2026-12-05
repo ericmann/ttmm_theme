@@ -190,10 +190,10 @@ class SearchFacets {
 	}
 
 	/**
-	 * The request that counts facets for a filtered search: the search Jetpack built, without
-	 * the section and year filters it added and without results, carrying aggregations().
-	 * null when the request is not shaped the way Jetpack's is known to be, so the caller can
-	 * count another way.
+	 * The request that counts facets on its own: the search Jetpack built, without the section
+	 * and year filters it added for the page and without results, carrying aggregations().
+	 * null when the page is filtered and the request is not shaped the way Jetpack's is known
+	 * to be, so the caller can count another way.
 	 *
 	 * @param array<string, mixed>                       $es             The search as Jetpack sent it.
 	 * @param array{section:string,year:int,sort:string} $params         Current filters.
@@ -202,6 +202,15 @@ class SearchFacets {
 	 * @return array<string, mixed>|null
 	 */
 	public static function facet_request( array $es, array $params, int $section_limit, int $series_limit ): ?array {
+		$es['size']         = 0;
+		$es['from']         = 0;
+		$es['aggregations'] = self::aggregations( $params, $section_limit, $series_limit );
+
+		// Nothing of the page's to take out: the request's own filter stays whole.
+		if ( '' === $params['section'] && 0 === $params['year'] ) {
+			return $es;
+		}
+
 		if ( ! isset( $es['filter']['and'] ) || ! is_array( $es['filter']['and'] ) ) {
 			return null;
 		}
@@ -214,16 +223,25 @@ class SearchFacets {
 			$kept[] = $filter;
 		}
 
-		$es['filter']       = [ 'and' => $kept ];
-		$es['size']         = 0;
-		$es['from']         = 0;
-		$es['aggregations'] = self::aggregations( $params, $section_limit, $series_limit );
+		$es['filter'] = [ 'and' => $kept ];
 
 		if ( empty( $kept ) ) {
 			unset( $es['filter'] );
 		}
 
 		return $es;
+	}
+
+	/**
+	 * Whether a response's aggregations carry the ones aggregations() asked for. Jetpack drops
+	 * them from the main result when it has filters of its own (its Search widget): it rewrites
+	 * the response's aggregations to its own list.
+	 *
+	 * @param array<string, mixed> $aggregations The response's `aggregations`.
+	 * @return bool
+	 */
+	public static function has_counts( array $aggregations ): bool {
+		return isset( $aggregations[ self::AGG_SECTION ] );
 	}
 
 	/**

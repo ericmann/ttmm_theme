@@ -4,7 +4,7 @@ Tags: blocks, block-bindings, newspaper, series, block-theme
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 0.4.0
+Stable tag: 0.4.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -30,6 +30,11 @@ site owner's byline.
    publishing directly — every block and template degrades gracefully with no content.
 
 == Changelog ==
+
+= 0.4.1 =
+* Search: section, year and series counts no longer go missing when Jetpack Search has
+  filters of its own (its "Search filters" widget). Jetpack then keeps only its own
+  aggregations in the result, so the page asks for its counts in a second request.
 
 = 0.4.0 =
 * Search. Four blocks for the search page: `ttm/search-form` (the query set as a headline),

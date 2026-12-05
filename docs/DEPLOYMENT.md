@@ -139,13 +139,18 @@ Restore drill: `MIGRATION.md §1.2` is literally the restore procedure; if it wo
 The search page is rendered on the server; nothing on it needs script. With no search plugin
 WordPress's own search answers it. With Jetpack Search:
 
-- Turn **Instant Search off** (Jetpack › Search, or `wp option update instant_search_enabled 0`)
-  and leave the Search module on. In its overlay mode Jetpack returns no posts to the page
-  itself, so the results list would be empty for anyone without the overlay.
+- Turn the **overlay (Instant Search) off** and leave the Search module on: in Jetpack › Search
+  choose the experience that keeps the theme's results page, or run
+  `wp eval '( new Automattic\Jetpack\Search\Module_Control() )->update_experience( "inline" );'`.
+  Since Jetpack 16.4 the mode lives in the option `jetpack_search_experience`; setting the older
+  `instant_search_enabled` to 0 alone changes nothing while that option says `overlay`. In its
+  overlay mode Jetpack returns no posts to the page itself, so the results list would be empty.
 - The plugin then reads ranking, section, year and series counts from Jetpack's own request
   (`Query\SearchJetpack`). It never starts Jetpack and makes no request of its own unless a
   section or year filter is set, when it asks once more for counts.
-- Jetpack's search widgets and its "Search filters" sidebar are not used; remove them.
+- Jetpack's search widgets and its "Search filters" sidebar are not used; remove them. While
+  that widget exists Jetpack keeps only its own aggregations in the result, and every
+  unfiltered search costs the second request too.
 - Search pages are not cached per visitor state, but each new query is one origin request and
   one request to WordPress.com. If an edge cache sits in front of the site, a short TTL on
   `?s=` pages keyed by the whole query string is safe: the page has no per-visitor markup.

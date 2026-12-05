@@ -116,6 +116,50 @@ class SearchJetpackTest extends TTM_IntegrationTestCase {
 	}
 
 	/**
+	 * With filters of its own (the Search widget) Jetpack rewrites the result's aggregations to
+	 * its list, so the page's are missing: it asks for them separately.
+	 */
+	public function test_unfiltered_facets_ask_again_when_jetpack_dropped_them(): void {
+		$this->search( '/?s=needle' );
+		Classic_Search::$result      = [
+			'total'        => 14,
+			'aggregations' => [
+				'taxonomy_0' => [
+					'buckets' => [
+						[
+							'key'       => 'technology',
+							'doc_count' => 5,
+						],
+					],
+				],
+			],
+		];
+		Classic_Search::$responses[] = [
+			'results' => [
+				'total'        => 14,
+				'aggregations' => [
+					'ttm_section' => [
+						'buckets' => [
+							[
+								'key'       => 'technology',
+								'doc_count' => 13,
+							],
+						],
+					],
+				],
+			],
+		];
+
+		$facets = Search::facets();
+
+		$this->assertCount( 1, Classic_Search::$requests );
+		$this->assertSame( 0, Classic_Search::$requests[0]['size'] );
+		$this->assertSame( [ 'ttm_section', 'ttm_year', 'ttm_series' ], array_keys( Classic_Search::$requests[0]['aggregations'] ) );
+		$this->assertSame( 14, $facets['total'] );
+		$this->assertSame( 13, $facets['sections'][0]['count'] );
+	}
+
+	/**
 	 * A filtered page asks once more: no results, no section or year filter, and each
 	 * aggregation inside the other facet's filter.
 	 */

@@ -19,7 +19,8 @@ use WP_Query;
  * query is the only sign used that Jetpack is the engine: nothing here loads or starts Jetpack.
  * The request gains three aggregations, so an unfiltered search gets its facet counts in the
  * same call; a filtered one asks again, without results, for counts that ignore each facet's own
- * filter (`SearchFacets::facet_request()`).
+ * filter (`SearchFacets::facet_request()`). So does an unfiltered one when Jetpack has filters of
+ * its own (its Search widget), because it then drops every other aggregation from the result.
  */
 class SearchJetpack {
 
@@ -87,8 +88,15 @@ class SearchJetpack {
 
 		if ( '' === $params['section'] && 0 === $params['year'] ) {
 			$results = $engine->get_search_result();
+			if ( ! is_array( $results ) ) {
+				return null;
+			}
 
-			return is_array( $results ) ? SearchFacets::from_aggregations( (array) ( $results['aggregations'] ?? [] ), (int) ( $results['total'] ?? 0 ) ) : null;
+			$aggregations = (array) ( $results['aggregations'] ?? [] );
+			if ( SearchFacets::has_counts( $aggregations ) ) {
+				return SearchFacets::from_aggregations( $aggregations, (int) ( $results['total'] ?? 0 ) );
+			}
+			// Jetpack kept only its own filters' aggregations: ask for the page's separately.
 		}
 
 		$request = SearchFacets::facet_request(
