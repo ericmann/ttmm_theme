@@ -240,9 +240,36 @@ class SearchFacetsTest extends TestCase {
 		$this->assertArrayHasKey( 'filter', $request['aggregations']['ttm_section'] );
 	}
 
-	public function test_facet_request_is_null_for_an_unfamiliar_request(): void {
-		$this->assertNull( SearchFacets::facet_request( [ 'filter' => [ 'bool' => [] ] ], self::NONE, 20, 5 ) );
-		$this->assertNull( SearchFacets::facet_request( [], self::NONE, 20, 5 ) );
+	public function test_facet_request_is_null_for_an_unfamiliar_filtered_request(): void {
+		$filtered = [
+			'section' => 'security',
+			'year'    => 0,
+			'sort'    => '',
+		];
+
+		$this->assertNull( SearchFacets::facet_request( [ 'filter' => [ 'bool' => [] ] ], $filtered, 20, 5 ) );
+		$this->assertNull( SearchFacets::facet_request( [], $filtered, 20, 5 ) );
+	}
+
+	public function test_facet_request_keeps_an_unfiltered_request_whole(): void {
+		$es = [
+			'size'         => 10,
+			'query'        => [ 'match' => [ 'title' => 'x' ] ],
+			'filter'       => [ 'terms' => [ 'post_type' => [ 'post', 'page' ] ] ],
+			'aggregations' => [ 'taxonomy_0' => [ 'terms' => [ 'field' => 'tag.slug' ] ] ],
+		];
+
+		$request = SearchFacets::facet_request( $es, self::NONE, 20, 5 );
+
+		$this->assertSame( 0, $request['size'] );
+		$this->assertSame( $es['filter'], $request['filter'] );
+		$this->assertSame( [ 'ttm_section', 'ttm_year', 'ttm_series' ], array_keys( $request['aggregations'] ) );
+	}
+
+	public function test_has_counts_looks_for_the_section_aggregation(): void {
+		$this->assertTrue( SearchFacets::has_counts( [ 'ttm_section' => [ 'buckets' => [] ] ] ) );
+		$this->assertFalse( SearchFacets::has_counts( [ 'taxonomy_0' => [ 'buckets' => [] ] ] ) );
+		$this->assertFalse( SearchFacets::has_counts( [] ) );
 	}
 
 	public function test_from_aggregations_reads_plain_buckets(): void {
