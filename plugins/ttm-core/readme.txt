@@ -4,7 +4,7 @@ Tags: blocks, block-bindings, newspaper, series, block-theme
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 0.4.2
+Stable tag: 0.4.3
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -30,6 +30,11 @@ site owner's byline.
    publishing directly — every block and template degrades gracefully with no content.
 
 == Changelog ==
+
+= 0.4.3 =
+* Search works with Jetpack's Inline Search as well as its Classic Search: counts come from
+  whichever engine Jetpack is using, and a corrected spelling is announced on the server
+  ("No results for “privcy”. Showing results for “privacy”.") with the corrected words marked.
 
 = 0.4.2 =
 * Search pages are sent with an edge lifetime of one hour (`cache.search_seconds`), never past

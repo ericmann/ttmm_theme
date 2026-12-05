@@ -385,4 +385,29 @@ class SearchFacetsTest extends TestCase {
 		$this->assertSame( [], $counts['sections'] );
 		$this->assertSame( [], $counts['years'] );
 	}
+
+	public function test_inline_request_keeps_only_the_named_filters(): void {
+		$year    = [ 'range' => [ 'date' => [ 'gte' => '2026-01-01 00:00:00' ] ] ];
+		$section = [ 'term' => [ 'category.slug' => 'security' ] ];
+		$types   = [ 'terms' => [ 'post_type' => [ 'post' ] ] ];
+		$es      = [
+			'blog_id' => 7,
+			'filter'  => [ 'bool' => [ 'must' => [ $types, $year, $section ] ] ],
+		];
+
+		$request = SearchFacets::inline_request( $es, 'privacy', [ 'en_US' ], [ 'year' ], 20, 5 );
+
+		$this->assertSame( 0, $request['size'] );
+		$this->assertSame( 'privacy', $request['query'] );
+		$this->assertSame( [ $types, $year ], $request['filter']['bool']['must'] );
+		$this->assertSame( [ 'ttm_section', 'ttm_year', 'ttm_series' ], array_keys( $request['aggregations'] ) );
+		$this->assertArrayNotHasKey( 'filter', $request['aggregations']['ttm_section'] );
+
+		$this->assertSame( [ $types ], SearchFacets::inline_request( $es, 'privacy', [ 'en_US' ], [], 20, 5 )['filter']['bool']['must'] );
+		$this->assertSame( [ $types, $year, $section ], SearchFacets::inline_request( $es, 'privacy', [ 'en_US' ], [ 'section', 'year' ], 20, 5 )['filter']['bool']['must'] );
+	}
+
+	public function test_inline_request_refuses_an_unfamiliar_shape(): void {
+		$this->assertNull( SearchFacets::inline_request( [ 'filter' => [ 'and' => [] ] ], 'privacy', [ 'en_US' ], [], 20, 5 ) );
+	}
 }

@@ -148,6 +148,19 @@ WordPress's own search answers it. With Jetpack Search:
 - The plugin then reads ranking, section, year and series counts from Jetpack's own request
   (`Query\SearchJetpack`). It never starts Jetpack and makes no request of its own unless a
   section or year filter is set, when it asks once more for counts.
+- Jetpack has two server-side engines and the plugin works with either. **Classic Search** (the
+  v1 API) is the default. **Inline Search** (the v1.3 API: one result set for the forms of a
+  word, and a corrected query for a misspelling) takes its place when the option
+  `swap_classic_to_inline_search` is true or the filter `jetpack_search_replace_classic` returns
+  true; WordPress.com can also set that option from the site's plan data. Under Inline Search:
+  - an unfiltered search still gets its counts in the one request;
+  - a filtered one asks once more per facet that must ignore its own filter (one request with a
+    section or a year chosen, two with both), because that API refuses an aggregation nested in
+    a filter;
+  - when Jetpack searched for a corrected spelling the page says so on the server ("No results
+    for “privcy”. Showing results for “privacy”.") and marks the corrected words; Jetpack's own
+    script and stylesheet for that notice are taken off the page;
+  - relevance order is Jetpack's `score_recency`, which is not the order Classic Search gives.
 - Jetpack's search widgets and its "Search filters" sidebar are not used; remove them. While
   that widget exists Jetpack keeps only its own aggregations in the result, and every
   unfiltered search costs the second request too.

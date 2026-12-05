@@ -2510,6 +2510,11 @@ ul.modern-footnotes-list,
 	margin: 0;
 }
 
+/* Jetpack searched for a corrected spelling: said plainly, in the text colour. */
+.ttm-search-stats .ttm-search-stats__corrected {
+	color: var(--wp--preset--color--text);
+}
+
 .ttm-archive-row mark {
 	background: color-mix(in oklch, var(--wp--preset--color--accent) 22%, transparent);
 	color: inherit;

@@ -233,6 +233,58 @@ class SearchFacets {
 	}
 
 	/**
+	 * A counting request for Jetpack's Inline Search (the v1.3 API): no results, the three
+	 * aggregations as they stand, and the search's own filters with the page's section or year
+	 * filter taken out unless `$keep` names it. That API refuses an aggregation nested in a
+	 * filter, so each facet that must ignore its own filter is counted by a request of its own.
+	 * null when the request Jetpack built is not shaped the way its Inline Search's is known to be.
+	 *
+	 * @param array<string, mixed> $es            The search as Jetpack passed it through its filter.
+	 * @param string               $query         The words searched for.
+	 * @param string[]             $langs         Languages for Jetpack's query parser.
+	 * @param string[]             $keep          Which of the page's filters stay: `section`, `year`.
+	 * @param int                  $section_limit Most section buckets.
+	 * @param int                  $series_limit  Most series buckets.
+	 * @return array<string, mixed>|null
+	 */
+	public static function inline_request( array $es, string $query, array $langs, array $keep, int $section_limit, int $series_limit ): ?array {
+		$must = $es['filter']['bool']['must'] ?? null;
+		if ( ! is_array( $must ) || ! isset( $es['blog_id'] ) ) {
+			return null;
+		}
+
+		$kept = [];
+		foreach ( $must as $filter ) {
+			$is_year    = is_array( $filter ) && isset( $filter['range'] );
+			$is_section = is_array( $filter ) && ( isset( $filter['term']['category.slug'] ) || isset( $filter['terms']['category.slug'] ) );
+			if ( ( $is_year && ! in_array( 'year', $keep, true ) ) || ( $is_section && ! in_array( 'section', $keep, true ) ) ) {
+				continue;
+			}
+			$kept[] = $filter;
+		}
+
+		return [
+			'blog_id'      => $es['blog_id'],
+			'size'         => 0,
+			'from'         => 0,
+			'fields'       => [ 'post_id' ],
+			'query'        => $query,
+			'sort'         => 'score_recency',
+			'langs'        => array_values( $langs ),
+			'filter'       => [ 'bool' => [ 'must' => $kept ] ],
+			'aggregations' => self::aggregations(
+				[
+					'section' => '',
+					'year'    => 0,
+					'sort'    => '',
+				],
+				$section_limit,
+				$series_limit
+			),
+		];
+	}
+
+	/**
 	 * Whether a response's aggregations carry the ones aggregations() asked for. Jetpack drops
 	 * them from the main result when it has filters of its own (its Search widget): it rewrites
 	 * the response's aggregations to its own list.
