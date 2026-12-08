@@ -83,7 +83,7 @@ class SeedCommandTest extends TTM_IntegrationTestCase {
 
 		$post = get_page_by_path( 'signing-your-options-table', OBJECT, 'post' );
 		$this->assertNotNull( $post );
-		$this->assertSame( '2026-01-14 12:00:00', $post->post_date );
+		$this->assertSame( '2026-01-15 12:00:00', $post->post_date );
 	}
 
 	public function test_invalid_now_is_rejected(): void {

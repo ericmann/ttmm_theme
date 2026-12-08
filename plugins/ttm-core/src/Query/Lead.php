@@ -16,7 +16,7 @@ use WP_Post;
 use WP_Query;
 
 /**
- * `{id, reason}`: `sticky`, `technology`, `sitewide`, or `none`. Cached in the `ttm_lead_id`
+ * `{id, reason}`: `sticky`, `section`, `sitewide`, or `none`. Cached in the `ttm_lead_id`
  * transient, flushed on any post's publish transition.
  */
 class Lead {
@@ -84,9 +84,9 @@ class Lead {
 			return self::finalize( $sticky, 'sticky' );
 		}
 
-		$technology = self::technology_candidate();
-		if ( $technology && self::is_within_days( $technology, (int) Config::get( 'lead.stale_days', 30 ) ) ) {
-			return self::finalize( $technology->ID, 'technology' );
+		$section = self::section_candidate();
+		if ( $section && self::is_within_days( $section, (int) Config::get( 'lead.stale_days', 30 ) ) ) {
+			return self::finalize( $section->ID, 'section' );
 		}
 
 		$sitewide = self::sitewide_candidate();
@@ -132,13 +132,19 @@ class Lead {
 	}
 
 	/**
-	 * The newest published post whose primary category is Technology.
+	 * The newest published post whose primary category is one of `lead.sections`.
 	 *
 	 * @return WP_Post|null
 	 */
-	private static function technology_candidate(): ?WP_Post {
-		$term = get_term_by( 'slug', (string) Config::get( 'sections.technology_slug', 'technology' ), 'category' );
-		if ( ! $term || is_wp_error( $term ) ) {
+	private static function section_candidate(): ?WP_Post {
+		$term_ids = [];
+		foreach ( (array) Config::get( 'lead.sections', [ 'technology', 'business', 'security' ] ) as $slug ) {
+			$term = get_term_by( 'slug', (string) $slug, 'category' );
+			if ( $term && ! is_wp_error( $term ) ) {
+				$term_ids[] = $term->term_id;
+			}
+		}
+		if ( ! $term_ids ) {
 			return null;
 		}
 
@@ -146,8 +152,13 @@ class Lead {
 			[
 				'post_type'           => 'post',
 				'post_status'         => 'publish',
-				'meta_key'            => 'ttm_primary_category',
-				'meta_value'          => $term->term_id,
+				'meta_query'          => [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- ttm_primary_category is a single, indexed meta key; bounded by posts_per_page.
+					[
+						'key'     => 'ttm_primary_category',
+						'value'   => $term_ids,
+						'compare' => 'IN',
+					],
+				],
 				'orderby'             => 'date',
 				'order'               => 'DESC',
 				'posts_per_page'      => 1,
