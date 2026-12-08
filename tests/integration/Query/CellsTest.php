@@ -419,6 +419,6 @@ class CellsTest extends TTM_IntegrationTestCase {
 		$this->assertSame( 200, $response->get_status() );
 		$data = $response->get_data();
 		$this->assertSame( $post, $data['id'] );
-		$this->assertSame( 'technology', $data['reason'] );
+		$this->assertSame( 'section', $data['reason'] );
 	}
 }

@@ -69,7 +69,7 @@ class LeadTest extends TTM_IntegrationTestCase {
 		$result = Lead::compute();
 
 		$this->assertSame( $tech_post, $result['id'] );
-		$this->assertSame( 'technology', $result['reason'] );
+		$this->assertSame( 'section', $result['reason'] );
 	}
 
 	public function test_newest_technology_post_is_lead(): void {
@@ -82,17 +82,66 @@ class LeadTest extends TTM_IntegrationTestCase {
 		$result = Lead::compute();
 
 		$this->assertSame( $newest, $result['id'] );
-		$this->assertSame( 'technology', $result['reason'] );
+		$this->assertSame( 'section', $result['reason'] );
 	}
 
-	public function test_technology_candidate_uses_sections_technology_slug(): void {
-		// Rename the technology slug via the `ttm_config` filter (SPEC rule 24: the slug is a
-		// Config key, not a hard-coded 'technology' literal) and confirm the technology
-		// candidate lookup follows it.
+	public function test_newest_of_technology_business_security_is_lead(): void {
+		$this->set_now( '2026-09-20 12:00:00' );
+
+		$tech     = $this->category_id( 'technology', 'Technology' );
+		$business = $this->category_id( 'business', 'Business' );
+		$security = $this->category_id( 'security', 'Security' );
+
+		$this->post_with_primary( $tech, '2026-09-15 09:00:00' );
+		$this->post_with_primary( $business, '2026-09-17 09:00:00' );
+		$newest = $this->post_with_primary( $security, '2026-09-19 09:00:00' );
+
+		$result = Lead::compute();
+
+		$this->assertSame( $newest, $result['id'] );
+		$this->assertSame( 'section', $result['reason'] );
+	}
+
+	public function test_newer_post_outside_lead_sections_does_not_lead(): void {
+		$this->set_now( '2026-09-20 12:00:00' );
+
+		$tech    = $this->category_id( 'technology', 'Technology' );
+		$faith   = $this->category_id( 'faith', 'Faith' );
+		$opinion = $this->category_id( 'opinion', 'Opinion' );
+
+		$tech_post = $this->post_with_primary( $tech, '2026-09-10 09:00:00' );
+		$this->post_with_primary( $faith, '2026-09-18 09:00:00' );
+		$this->post_with_primary( $opinion, '2026-09-19 09:00:00' );
+
+		$result = Lead::compute();
+
+		$this->assertSame( $tech_post, $result['id'] );
+		$this->assertSame( 'section', $result['reason'] );
+	}
+
+	public function test_secondary_category_in_lead_sections_does_not_lead(): void {
+		$this->set_now( '2026-09-20 12:00:00' );
+
+		$tech     = $this->category_id( 'technology', 'Technology' );
+		$security = $this->category_id( 'security', 'Security' );
+		$faith    = $this->category_id( 'faith', 'Faith' );
+
+		$tech_post = $this->post_with_primary( $tech, '2026-09-10 09:00:00' );
+		$faith_id  = $this->post_with_primary( $faith, '2026-09-19 09:00:00' );
+		wp_set_post_categories( $faith_id, [ $faith, $security ] );
+
+		$result = Lead::compute();
+
+		$this->assertSame( $tech_post, $result['id'] );
+	}
+
+	public function test_section_candidate_uses_lead_sections(): void {
+		// The list is a Config key, not hard-coded slugs: narrow it through the `ttm_config`
+		// filter and confirm the lookup follows it.
 		add_filter(
 			'ttm_config',
 			static function ( array $config ): array {
-				$config['sections.technology_slug'] = 'renamed-tech';
+				$config['lead.sections'] = [ 'renamed-tech' ];
 				return $config;
 			}
 		);
@@ -100,25 +149,29 @@ class LeadTest extends TTM_IntegrationTestCase {
 
 		$this->set_now( '2026-09-20 12:00:00' );
 
-		$tech = $this->category_id( 'renamed-tech', 'Renamed Tech' );
-		$post = $this->post_with_primary( $tech, '2026-09-19 09:00:00' );
+		$tech     = $this->category_id( 'renamed-tech', 'Renamed Tech' );
+		$business = $this->category_id( 'business', 'Business' );
+		$post     = $this->post_with_primary( $tech, '2026-09-18 09:00:00' );
+		$this->post_with_primary( $business, '2026-09-19 09:00:00' );
 
 		$result = Lead::compute();
 
 		$this->assertSame( $post, $result['id'] );
-		$this->assertSame( 'technology', $result['reason'] );
+		$this->assertSame( 'section', $result['reason'] );
 	}
 
-	public function test_f22_stale_technology_falls_back_sitewide_excluding_journal(): void {
+	public function test_f22_stale_lead_sections_fall_back_sitewide_excluding_journal(): void {
 		$this->set_now( '2026-09-20 12:00:00' );
 
 		$tech     = $this->category_id( 'technology', 'Technology' );
-		$journal  = $this->category_id( 'journal', 'Journal' );
 		$business = $this->category_id( 'business', 'Business' );
+		$journal  = $this->category_id( 'journal', 'Journal' );
+		$faith    = $this->category_id( 'faith', 'Faith' );
 
 		$this->post_with_primary( $tech, '2026-01-01 09:00:00' );
+		$this->post_with_primary( $business, '2026-02-01 09:00:00' );
 		$this->post_with_primary( $journal, '2026-09-19 09:00:00' );
-		$sitewide = $this->post_with_primary( $business, '2026-09-18 09:00:00' );
+		$sitewide = $this->post_with_primary( $faith, '2026-09-18 09:00:00' );
 
 		$result = Lead::compute();
 

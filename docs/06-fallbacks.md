@@ -25,7 +25,7 @@ Governing rule: **a block never renders empty and never renders placeholder copy
 | F19 | Story tile · Writing | Story has a featured image (cover) | Image fills the same 4:3 box; title/meta omitted inside the tile (they appear in the accessible name). Covers stay **colour** — only photographs go grayscale. | plugin `ttm/story-tiles` |
 | F20 | Writing page · Short fiction / In print | Zero stories / zero books | Section (heading + block) omitted; the right column’s remaining section fills. Both empty → body grid becomes single column (7fr → 1fr). | theme `:has()` + plugin empty output |
 | F21 | Writing hero | Serial has no cover | Hero grid → single column; title may widen to 20ch; no shadow anywhere. | plugin class `is-nocover` |
-| F22 | Lead story | Newest Technology post ≥ 30 days old | Lead = newest post site-wide excluding Journal; kicker shows its real section. | plugin `Query/Lead.php` |
+| F22 | Lead story | Newest Technology, Business or Security post ≥ 30 days old | Lead = newest post site-wide excluding Journal; kicker shows its real section. | plugin `Query/Lead.php` |
 | F23 | Series bar / TOC | Series is open-ended (`ttm_total_parts` empty) | Bar text “Part 3”; progress shows published parts as equal dark segments plus one neutral-300 segment; TOC lists published parts only. | plugin |
 | F24 | Series TOC | A part is scheduled (future) | Row shown unlinked in neutral-700 with `title="Scheduled Sept 26"`; hub list shows the date in the right column. | plugin |
 | F25 | Any list with a “N →” count link | Count is 0 | Link text becomes “All →”. | `ttm/category-count` binding |

@@ -29,7 +29,7 @@ class ConfigTest extends TestCase {
 			'sections.writing_slug',
 			'sections.politics_slug',
 			'nav.front_current',
-			'sections.technology_slug',
+			'lead.sections',
 			'lead.sticky_days',
 			'lead.stale_days',
 			'lead.cache_seconds',

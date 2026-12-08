@@ -56,10 +56,9 @@ class Config {
 			// Which section the front-page nav marks current: 'lead' (the lead post's
 			// primary section) or 'none' (§6.1.1 step 4).
 			'nav.front_current'                => 'lead',
-			// The section whose lead marks the front-page nav current when nav.front_current
-			// = 'lead' and F9's stale-year fallback needs a home section.
-			'sections.technology_slug'         => 'technology',
 
+			// The sections whose newest post can lead the front page (03 §7 step 2).
+			'lead.sections'                    => [ 'technology', 'business', 'security' ],
 			'lead.sticky_days'                 => 30,
 			'lead.stale_days'                  => 30,
 			'lead.cache_seconds'               => 300,

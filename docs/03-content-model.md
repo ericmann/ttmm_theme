@@ -5,7 +5,7 @@ Seven top-level `category` terms. Slugs must be stable; the theme’s nav and ce
 
 | Section | Slug | Front-page cell | Weight | Notes |
 |---|---|---|---|---|
-| Technology | `technology` | 1 featured w/ image + 2 | span 2 | Default lead source |
+| Technology | `technology` | 1 featured w/ image + 2 | span 2 | Lead source, with Business and Security |
 | Business | `business` | 1 + 2 | 1 | |
 | Faith | `faith` | 1 + 1 | 1 | Verse box is *not* tied to this category |
 | Journal | `journal` | Rail (3 excerpts) | rail | Own single template; excluded from lead |
@@ -71,7 +71,7 @@ Rules:
 
 ## 7. Lead selection (front page)
 1. If a post is **sticky** and published within 30 days → lead.
-2. Else newest published post whose primary category is Technology.
+2. Else newest published post whose primary category is Technology, Business or Security (`lead.sections`).
 3. If that post is ≥ 30 days old → newest published post site-wide excluding Journal.
 Lead ID is excluded from all cells. Kicker shows the lead’s primary category and, if in a series, “Series: {name}, part N of M”. Meta line links to the previous part if one exists.
 
