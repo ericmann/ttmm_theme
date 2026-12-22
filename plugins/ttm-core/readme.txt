@@ -4,7 +4,7 @@ Tags: blocks, block-bindings, newspaper, series, block-theme
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 0.4.4
+Stable tag: 0.4.5
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -30,6 +30,14 @@ site owner's byline.
    publishing directly — every block and template degrades gracefully with no content.
 
 == Changelog ==
+
+= 0.4.5 =
+* No change in the plugin's code. Maintenance release: development dependencies updated
+  (wp-scripts 38 and the @wordpress packages, @wordpress/eslint-plugin 30, Babel, Playwright
+  1.66.1, Playground CLI 3.1.72, jsdom 31.3, eslint-plugin-jest, PHPUnit 9.6.39, WordPress
+  7.2 and WP-CLI 3 stubs) and patched for new advisories in parse5, css-what, glob, terser
+  and semver; the built editor scripts are rebuilt with them. None of the patched packages
+  ships in the zips.
 
 = 0.4.4 =
 * The front-page lead is the newest post whose primary section is Technology, Business or
