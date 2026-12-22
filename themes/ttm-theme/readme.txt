@@ -4,7 +4,7 @@ Tags: block-theme, newspaper, one-column, custom-colors, editor-style
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 0.4.4
+Stable tag: 0.4.5
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -25,6 +25,10 @@ Install and activate both together.
    publishing directly.
 
 == Changelog ==
+
+= 0.4.5 =
+* No visual change. Maintenance release with companion plugin 0.4.5: development
+  dependencies updated and patched for new advisories.
 
 = 0.4.4 =
 * No change to the theme; released with ttm-core 0.4.4.
